@@ -1,10 +1,11 @@
-# Setup for CFG and fun stuff
+# Setup for AST/CFG and fun stuff
 import ast
 import enum
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+# Generics
 class NodeType(enum.Enum):
     """
     Every node we care about
@@ -26,6 +27,7 @@ class Severity(enum.Enum):
     LOW      = 1
     INFO     = 0
 
+# AST Node
 class ASTNode:
     """
     How we go about parsing the tree
@@ -38,7 +40,25 @@ class ASTNode:
     raw: Any = field(default=None, repr=False)      # The original AST node object (ast.AST or tree-sitter Node)
     metadata: dict = field(default_factory=dict)    # Extra info (e.g. {"call_args": [...]} )
 
-
     # Returns string representation (in the form "[nodeType] name @ file:lineNum")
     def __str__(self) -> str:
         return f"[{self.nodeType.value}] {self.name} @ {self.file}:{self.lineNum}"
+
+# all the AST Nodes
+class Source(ASTNode):   
+    pass
+
+class Sink(ASTNode):
+    pass
+
+class Sanitizer(ASTNode):
+    pass
+
+class Generic(ASTNode):
+    pass
+
+# flows
+class TaintFlow:
+    pass
+
+
