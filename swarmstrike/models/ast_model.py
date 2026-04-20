@@ -44,21 +44,41 @@ class ASTNode:
     def __str__(self) -> str:
         return f"[{self.nodeType.value}] {self.name} @ {self.file}:{self.lineNum}"
 
-# all the AST Nodes
+# all the AST Nodes - names are self explanatory
 class Source(ASTNode):   
-    pass
+    kind: NodeKind = field(default=NodeKind.SOURCE, init=False)
 
 class Sink(ASTNode):
-    pass
+    kind: NodeKind = field(default=NodeKind.SINK, init=False)
+    vuln_class: str = "unknown"
 
 class Sanitizer(ASTNode):
-    pass
+    kind: NodeKind = field(default=NodeKind.SANITIZER, init=False)
 
 class Generic(ASTNode):
-    pass
+    kind: NodeKind = field(default=NodeKind.GENERIC, init=False)
 
 # flows
 class TaintFlow:
-    pass
+    # CFG Flow:
+    source: Source
+    sink: Sink
+    path: list[ASTNode] = field(default_factory=list)
+    sanitized: bool = False
+    severity: Severity = Severity.INFO
 
+    # Flow summary
+    def summary(self):
+        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n"
+            + f"  Source : {self.source}\n"
+            + f"  Sink   : {self.sink}\n"
+            + f"  Path: \n"
 
+        num_nodes = len(path)
+        flow += f"    {path[0]}\n"
+        
+        for node in range(1, num_nodes - 1):
+            flow += f"    {path[node]}\n"
+        flow += f"    {path[num_nodes-1]}"
+
+        return ret
