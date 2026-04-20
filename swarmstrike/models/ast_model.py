@@ -1,10 +1,11 @@
-# Setup for CFG and fun stuff
+# Setup for AST/CFG and fun stuff
 import ast
 import enum
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+# Generics
 class NodeType(enum.Enum):
     """
     Every node we care about
@@ -26,6 +27,7 @@ class Severity(enum.Enum):
     LOW      = 1
     INFO     = 0
 
+# AST Node
 class ASTNode:
     """
     How we go about parsing the tree
@@ -38,7 +40,44 @@ class ASTNode:
     raw: Any = field(default=None, repr=False)      # The original AST node object (ast.AST or tree-sitter Node)
     metadata: dict = field(default_factory=dict)    # Extra info (e.g. {"call_args": [...]} )
 
-
     # Returns string representation (in the form "[nodeType] name @ file:lineNum")
     def __str__(self) -> str:
         return f"[{self.nodeType.value}] {self.name} @ {self.file}:{self.lineNum}"
+
+# all the AST Nodes - names are self explanatory
+class Source(ASTNode):   
+    kind: NodeKind = field(default=NodeKind.SOURCE, init=False)
+
+class Sink(ASTNode):
+    kind: NodeKind = field(default=NodeKind.SINK, init=False)
+    vuln_class: str = "unknown"
+
+class Sanitizer(ASTNode):
+    kind: NodeKind = field(default=NodeKind.SANITIZER, init=False)
+
+class Generic(ASTNode):
+    kind: NodeKind = field(default=NodeKind.GENERIC, init=False)
+
+# flows
+class TaintFlow:
+    # CFG Flow:
+    source: Source
+    sink: Sink
+    path: list[ASTNode] = field(default_factory=list)
+    sanitized: bool = False
+    severity: Severity = Severity.INFO
+
+    # Flow summary
+    def summary(self):
+        num_nodes = len(path)
+        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n"
+             + f"  Source : {self.source}\n"
+             + f"  Sink   : {self.sink}\n"
+             + f"  Path   : {num_nodes} nodes\n"
+        flow += f"    {path[0]}\n"
+        
+        for node in range(1, num_nodes - 1):
+            flow += f"    {path[node]}\n"
+        flow += f"    {path[num_nodes-1]}"
+
+        return ret
