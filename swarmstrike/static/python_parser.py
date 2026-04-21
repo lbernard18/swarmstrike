@@ -14,7 +14,7 @@ class PythonParser:
                     tree = ast.parse(code)
                     self.trees[file_path] = tree
             except Exception as e:
-                print("Failed to parse file {file_path}, got error : {e}")
+                print(f"Failed to parse file {file_path}, got error : {e}")
                 
         return self.trees
 
