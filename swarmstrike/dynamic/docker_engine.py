@@ -70,7 +70,11 @@ def start_container(directory):
     """
     Run a container from that filepath
     filepath has the compose/docker file the dev wants to run
+<<<<<<< HEAD
     Returns (container_id, port).
+=======
+    Returns (port, container_id).
+>>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
     """
     global DOCKER_CLIENT
     if not DOCKER_CLIENT:
@@ -98,6 +102,7 @@ def start_container(directory):
             break
 
     if compose_file:
+<<<<<<< HEAD
         # TODO: Scrap compose-file and retry something else.
         # Compose file found, we can run it
         # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
@@ -106,6 +111,14 @@ def start_container(directory):
             [
                 "docker", "compose",
                 "-f", compose_file.name,
+=======
+        # Compose file found, we can run it
+        # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
+        result = subprocess.run(
+            [
+                "docker", "compose",
+                "-f", str(compose_file),
+>>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
                 "--project-name", project_name,
                 "up", "-d", "--build",
             ],
@@ -122,6 +135,7 @@ def start_container(directory):
             raise RuntimeError(
                 f"docker compose up failed:\nSTDOUT: {result.stdout}\nSTDERR: {result.stderr}"
             )
+<<<<<<< HEAD
         
         containers = DOCKER_CLIENT.containers.list(filters={"label": f"com.docker.compose.project={project_name}"})
         if not containers:
@@ -129,6 +143,8 @@ def start_container(directory):
         
         container = containers[0]
         container.reload()
+=======
+>>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
 
         container_id = project_name
         print(f"Compose project '{project_name}' started on port {port}")
@@ -139,6 +155,7 @@ def start_container(directory):
             container = DOCKER_CLIENT.containers.run(
                 project_name,
                 detach=True,
+<<<<<<< HEAD
                 name=project_name,
                 network=network_name,
                 remove=False,
@@ -156,6 +173,13 @@ def start_container(directory):
 
             container.reload()
 
+=======
+                ports={"80/tcp": port},
+                name=f"fuzzer-{port}",
+                remove=False
+            )
+            container_id = container.id
+>>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
         except Exception as e:
             # Exception happened, print and exit
             print(f"Warning: Could not connect to Docker: {e}")
@@ -202,7 +226,11 @@ def stop_container(container_id):
         result = subprocess.run(
             [
                 "docker", "compose",
+<<<<<<< HEAD
                 "-f", Path(compose_file).name,
+=======
+                "-f", str(compose_file),
+>>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
                 "--project-name", container_id,
                 "down", "--volumes", "--remove-orphans",
             ],
