@@ -1,6 +1,7 @@
 # Converts a AST into sources and sinks
 import ast
 from ..models.sources import PYTHON_SOURCES
+from ..models.sinks import PYTHON_SINKS
 from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
 from pathlib import Path
 
@@ -8,24 +9,20 @@ class TaintVisitor(ast.NodeVisitor):
     def __init__(self, filename: Path):
         self.filename = filename
         self.taint_flows: list[TaintFlow] = []
-        self.tainted: list[ASTNode] = []
+        self.tainted: dict[str, ASTNode] = {}
 
 
     def visit_Name(self, node: ast.Name):
-        for n in self.tainted:
-            if n.name == self.resolve_name(node):
-                return n
-        return None
+        return self.tainted.get(node.id)
 
     def visit_Assign(self, node: ast.Assign):
-        # If we have multiple targets
-        for target in node.targets:
-            target_name = self.resolve_name(target)
+        tainted_node = self.visit(node.value)
+        if tainted_node:
+            # If we have multiple targets
+            for target in node.targets:
+                target_name = self.resolve_name(target)
+                if not target_name: continue
 
-            if not target_name: return
-
-            tainted_node = self.visit(node.value)
-            if tainted_node:
                 target_node = Generic(
                     name=target_name, 
                     NodeType=NodeType.GENERIC, 
@@ -34,10 +31,15 @@ class TaintVisitor(ast.NodeVisitor):
                     language="python",
                     raw=target
                 )
-                self.tainted.append(target_node)
+                self.tainted[target_name] = target_node
                 self.propagate_flow(tainted_node, target_node)
-                return target_node
-            
+        else:
+            # If we have multiple targets
+            for target in node.targets:
+                target_name = self.resolve_name(target)
+                if not target_name: continue
+
+                self.tainted.pop(target_name, None)
         return None    
 
     def visit_Call(self, node: ast.Call):
@@ -66,14 +68,24 @@ class TaintVisitor(ast.NodeVisitor):
         for arg in node.args:
             tainted_origin = self.visit(arg)
             if tainted_origin:
-                result_node = Generic(
-                    name=func_name,
-                    nodeType=NodeType.GENERIC,
-                    file=self.filename,
-                    lineNum=node.lineno,
-                    language="python",
-                    raw=node
-                )
+                if func_name in PYTHON_SINKS:
+                    result_node = Sink(
+                        name=func_name,
+                        nodeType=NodeType.SINK,
+                        file=self.filename,
+                        lineNum=node.lineno,
+                        language="python",
+                        raw=node
+                    )
+                else:
+                    result_node = Generic(
+                        name=func_name,
+                        nodeType=NodeType.GENERIC,
+                        file=self.filename,
+                        lineNum=node.lineno,
+                        language="python",
+                        raw=node
+                    )
 
                 self.propagate_flow(tainted_origin, result_node)
                 return result_node
@@ -82,16 +94,33 @@ class TaintVisitor(ast.NodeVisitor):
 
        
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
+        new_flows = []
+
         for f in self.taint_flows:
-            for node in f.path:
-                if node.name == from_tainted.name:
-                    # Propagate the flow
-                    f.path.append(to)
+            #We compare the last element of each tainted flow
+            if f.path[-1] == from_tainted and (not isinstance(f.path[-1], Sink)):
+                    # Propagate the flow in a new TaintFlow
+                    new_path = list(f.path)
+                    new_path.append(to)
+
+                    new_sink = to if isinstance(to, Sink) else f.sink
+
+                    new_tf = TaintFlow(
+                        source=f.source,
+                        sink=new_sink,
+                        path=new_path,
+                        sanitized=f.sanitized
+                    )
+                    new_flows.append(new_tf)
+        
+        # Append all the new taint flows
+        self.taint_flows.extend(new_flows)
 
     def resolve_name(self, node):
         if isinstance(node, ast.Name):
             return node.id
         else:
-            return "Not implemented yet"
+            #Implement the rest
+            return None
 
     
