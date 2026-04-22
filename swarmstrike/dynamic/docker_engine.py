@@ -1,5 +1,4 @@
 # Steal code from CTF instancer I wrote for club and modify it
-
 import docker
 import os
 import random
@@ -8,31 +7,18 @@ import time
 from pathlib import Path
 import threading
 
-UPTIME = int(os.environ.get("CHALLENGE_UPTIME", 0))
-GHCR_S = os.environ.get("GHCR_SECRET", "none")
-URL    = os.environ.get("URL", "http://127.0.0.1")
-INSTANCE = int(os.environ.get("ENABLE_INSTANCING", 0)) == 1
+DOCKER_CLIENT = None    # Docker client
+active_containers = {}  # Note all active containers
+UPTIME = 60             # number of s container is up by (TODO: Maybe change this)
 
-docker_client = None
-if INSTANCE:
+# Get docker client
+def get_client():
+    global DOCKER_CLIENT
     try:
-        docker_client = docker.from_env()
+        DOCKER_CLIENT = docker.from_env()
         print("Docker client initialized successfully")
     except Exception as e:
         print(f"Warning: Could not connect to Docker: {e}")
-
-    if docker_client and GHCR_S != "none":
-        try:
-            docker_client.login(
-                username="oauth2accesstoken",
-                password=GHCR_S,
-                registry="ghcr.io"
-            )
-            print("Logged in to ghcr.io successfully")
-        except Exception as e:
-            print(f"Warning: Could not log in to ghcr.io: {e}")
-
-active_containers = {}
 
 def find_available_port():
     """Find an available port by checking active containers"""
@@ -43,39 +29,61 @@ def find_available_port():
             return port
     raise Exception("Could not find available port!")
 
-
 def auto_stop_container(container_id, uptime):
     """Background thread to automatically stop container after uptime expires"""
     time.sleep(uptime)
 
     if container_id in active_containers:
-        print(f"Auto-stopping container {container_id} after {uptime}s uptime")
+        # print(f"Auto-stopping container {container_id} after {uptime}s uptime")
         try:
             stop_container(container_id)
             print(f"Container {container_id} auto-stopped successfully")
         except Exception as e:
+            # TODO: Force stop container when needed
             print(f"Error auto-stopping container {container_id}: {e}")
 
+def create_newtork(network_name):
+    """Create a (hopefully) airgapped network. Make it so only our tool can contact it"""
+    global DOCKER_CLIENT
+    DOCKER_CLIENT.networks.create(
+        network_name,
+        driver="bridge",
+        internal=True,
+        check_duplicate=True,
+    )
 
-def start_container(docker_url):
+def delete_network(network_name):
+    """Delete created network"""
+    global DOCKER_CLIENT
+    try:
+        net = DOCKER_CLIENT.networks.get(network_name)
+        net.remove()
+        print(f"Removed network: {network_name}")
+    except docker.errors.NotFound:
+        pass
+    except Exception as e:
+        print(f"Warning: could not remove network {network_name}: {e}")
+
+
+def start_container(filepath):
     """
-    Pull (if needed) and run a container from docker_url.
+    Run a container from that filepath
     Returns (port, container_id).
     """
-    if not docker_client:
+    global DOCKER_CLIENT
+    if not DOCKER_CLIENT:
         raise Exception("Docker client is not available")
 
+    # Setup things needed
     port = find_available_port()
+    network_name = f"dynamic-engine-net-{port}"
+    create_newtork(network_name)
 
-    print(f"Pulling image {docker_url}...", flush=True)
-    docker_client.images.pull(docker_url)
-    print(f"Successfully pulled {docker_url}")
-
-    container = docker_client.containers.run(
+    container = DOCKER_CLIENT.containers.run(
         docker_url,
         detach=True,
         ports={"80/tcp": port},
-        name=f"challenge-{port}",
+        name=f"fuzzer-{port}",
         remove=False
     )
 
@@ -105,10 +113,11 @@ def start_container(docker_url):
 
 def stop_container(container_id):
     """Stop and remove a running container"""
-    if not docker_client:
+    global DOCKER_CLIENT
+    if not DOCKER_CLIENT:
         raise Exception("Docker client is not available")
     try:
-        container = docker_client.containers.get(container_id)
+        container = DOCKER_CLIENT.containers.get(container_id)
         container.stop()
         container.remove()
         print(f"Stopped and removed container {container_id}")
@@ -121,30 +130,3 @@ def stop_container(container_id):
     if container_id in active_containers:
         del active_containers[container_id]
         print(f"Removed {container_id} from active containers")
-
-def start_challenge(challenge_data):
-    docker_url = challenge_data["docker"]
-    if docker_url:
-        port, id = start_container(docker_url)
-
-        success = {
-            'success': True,
-            'port': port,
-            'container_id': id,
-            'uptime': UPTIME
-        }
-
-        if challenge_data["tcp"]:
-            success["tcp"] = challenge_data["tcp"]
-        else:
-            success["url"] = f"{URL}:{port}"
-
-        return success
-    else:
-        return {'success': False, 'error': 'Challenge Not Found'}
-    
-def stop_challenge(container_id):
-    if container_id in active_containers:
-        stop_container(container_id)
-        return {'success': True}
-    return {'success': False, 'error': 'Challenge Not Found'}
