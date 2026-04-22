@@ -71,10 +71,14 @@ def start_container(directory):
     Run a container from that filepath
     filepath has the compose/docker file the dev wants to run
 <<<<<<< HEAD
+<<<<<<< HEAD
     Returns (container_id, port).
 =======
     Returns (port, container_id).
 >>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
+=======
+    Returns (container_id, port).
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
     """
     global DOCKER_CLIENT
     if not DOCKER_CLIENT:
@@ -103,6 +107,7 @@ def start_container(directory):
 
     if compose_file:
 <<<<<<< HEAD
+<<<<<<< HEAD
         # TODO: Scrap compose-file and retry something else.
         # Compose file found, we can run it
         # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
@@ -112,13 +117,21 @@ def start_container(directory):
                 "docker", "compose",
                 "-f", compose_file.name,
 =======
+=======
+        # TODO: Scrap compose-file and retry something else.
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
         # Compose file found, we can run it
         # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
+        # Might need to make an override file to connect our network with the docker-compose
         result = subprocess.run(
             [
                 "docker", "compose",
+<<<<<<< HEAD
                 "-f", str(compose_file),
 >>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
+=======
+                "-f", compose_file.name,
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
                 "--project-name", project_name,
                 "up", "-d", "--build",
             ],
@@ -136,6 +149,9 @@ def start_container(directory):
                 f"docker compose up failed:\nSTDOUT: {result.stdout}\nSTDERR: {result.stderr}"
             )
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
         
         containers = DOCKER_CLIENT.containers.list(filters={"label": f"com.docker.compose.project={project_name}"})
         if not containers:
@@ -143,8 +159,11 @@ def start_container(directory):
         
         container = containers[0]
         container.reload()
+<<<<<<< HEAD
 =======
 >>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
+=======
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
 
         container_id = project_name
         print(f"Compose project '{project_name}' started on port {port}")
@@ -156,6 +175,9 @@ def start_container(directory):
                 project_name,
                 detach=True,
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
                 name=project_name,
                 network=network_name,
                 remove=False,
@@ -168,6 +190,7 @@ def start_container(directory):
                 # TODO: Figure this out as well, at bk we had a 5000 to web default but that might not be the case
                 # with actual tools later
                 ports={"5000/tcp": port},
+<<<<<<< HEAD
             )
             container_id = container.id
 
@@ -180,6 +203,13 @@ def start_container(directory):
             )
             container_id = container.id
 >>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
+=======
+            )
+            container_id = container.id
+
+            container.reload()
+
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
         except Exception as e:
             # Exception happened, print and exit
             print(f"Warning: Could not connect to Docker: {e}")
@@ -227,10 +257,14 @@ def stop_container(container_id):
             [
                 "docker", "compose",
 <<<<<<< HEAD
+<<<<<<< HEAD
                 "-f", Path(compose_file).name,
 =======
                 "-f", str(compose_file),
 >>>>>>> 8fd7691 (after reading docs i decided to not use python-on-whales, lets just do subprocess.run and pray instead)
+=======
+                "-f", Path(compose_file).name,
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
                 "--project-name", container_id,
                 "down", "--volumes", "--remove-orphans",
             ],
