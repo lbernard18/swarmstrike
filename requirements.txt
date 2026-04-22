@@ -3,7 +3,12 @@ pyyaml
 loguru
 networkx
 tree_sitter
+<<<<<<< HEAD
 esprima==4.0.1
 python-on-whales
 docker
 pyyaml
+=======
+docker
+pyyaml
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
