@@ -13,6 +13,7 @@ dependencies = [
     "loguru",
     "networkx",
     "tree-sitter"
+    "esprima>=4.0.1"
 ]
 
 [project.scripts]

@@ -8,3 +8,4 @@ trees = parser.parseCode(Path("../test-python-files"))
 for file_path, tree in trees.items():
     print("FILE:", file_path)
     print(ast.dump(tree, indent=4))
+
