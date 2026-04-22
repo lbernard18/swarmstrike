@@ -12,7 +12,11 @@ dependencies = [
     "pyyaml",
     "loguru",
     "networkx",
+<<<<<<< HEAD
     "tree-sitter",
+=======
+    "tree-sitter"
+>>>>>>> bb5bfbd (js-parser implementation using esprima)
     "esprima>=4.0.1"
 ]
 
