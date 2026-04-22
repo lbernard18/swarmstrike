@@ -8,3 +8,5 @@ cryptography
 pyarmor
 pyinstaller
 python-on-whales
+docker
+pyyaml
