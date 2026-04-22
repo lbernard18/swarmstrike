@@ -3,4 +3,3 @@ pyyaml
 loguru
 networkx
 tree_sitter
-python-on-whales
