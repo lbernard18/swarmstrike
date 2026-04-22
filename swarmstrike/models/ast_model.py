@@ -59,6 +59,7 @@ class Generic(ASTNode):
     kind: NodeKind = field(default=NodeKind.GENERIC, init=False)
 
 # flows
+@dataclass
 class TaintFlow:
     # CFG Flow:
     source: Source
