@@ -4,8 +4,12 @@ loguru
 networkx
 tree_sitter
 esprima==4.0.1
+<<<<<<< HEAD
 cryptography
 pyarmor
 pyinstaller
+=======
+python-on-whales
+>>>>>>> 47c0c1a (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
 docker
 pyyaml
