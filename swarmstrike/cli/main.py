@@ -1,9 +1,13 @@
 # Where program starts
 import click
 <<<<<<< HEAD
+<<<<<<< HEAD
 from pathlib import Path
 from ..static.analyzer import Analyzer
 from ..models.findings import Report
+=======
+from ..dynamic.docker_engine import start_engine
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
 =======
 from ..dynamic.docker_engine import start_engine
 >>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
@@ -16,10 +20,13 @@ from ..dynamic.docker_engine import start_engine
     help='The target you are running things on (defaults to the current directory)'
 )
 <<<<<<< HEAD
+<<<<<<< HEAD
 def main(target):
     print(f"Testing with target: {target}")
 
 =======
+=======
+>>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
 @click.option(
     "-d", "--dynamic-engine",
     "dynamic_engine_path",
