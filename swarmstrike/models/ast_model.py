@@ -28,6 +28,7 @@ class Severity(enum.Enum):
     INFO     = 0
 
 # AST Node
+@dataclass
 class ASTNode:
     """
     How we go about parsing the tree
@@ -45,20 +46,25 @@ class ASTNode:
         return f"[{self.nodeType.value}] {self.name} @ {self.file}:{self.lineNum}"
 
 # all the AST Nodes - names are self explanatory
+@dataclass
 class Source(ASTNode):   
-    kind: NodeKind = field(default=NodeKind.SOURCE, init=False)
+    kind: NodeType = field(default=NodeType.SOURCE, init=False)
 
+@dataclass
 class Sink(ASTNode):
-    kind: NodeKind = field(default=NodeKind.SINK, init=False)
+    kind: NodeType = field(default=NodeType.SINK, init=False)
     vuln_class: str = "unknown"
 
+@dataclass
 class Sanitizer(ASTNode):
-    kind: NodeKind = field(default=NodeKind.SANITIZER, init=False)
+    kind: NodeType = field(default=NodeType.SANITIZER, init=False)
 
+@dataclass
 class Generic(ASTNode):
-    kind: NodeKind = field(default=NodeKind.GENERIC, init=False)
+    kind: NodeType = field(default=NodeType.GENERIC, init=False)
 
 # flows
+@dataclass
 class TaintFlow:
     # CFG Flow:
     source: Source
