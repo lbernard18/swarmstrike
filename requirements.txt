@@ -3,3 +3,5 @@ pyyaml
 loguru
 networkx
 tree_sitter
+docker
+pyyaml
