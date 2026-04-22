@@ -1,4 +1,3 @@
-# Steal code from CTF instancer I wrote for club and modify it
 import docker
 import os
 import random
@@ -9,7 +8,7 @@ import subprocess
 
 DOCKER_CLIENT = None    # Docker client
 active_containers = {}  # Note all active containers
-UPTIME = 60             # number of s container is up by (TODO: Maybe change this)
+UPTIME = 30             # number of s container is up by (TODO: Maybe change this)
 
 # Get docker client
 def get_client():
@@ -50,7 +49,7 @@ def create_newtork(network_name):
     DOCKER_CLIENT.networks.create(
         network_name,
         driver="bridge",
-        internal=True,
+        internal=False,
         check_duplicate=True,
     )
 
@@ -71,7 +70,7 @@ def start_container(directory):
     """
     Run a container from that filepath
     filepath has the compose/docker file the dev wants to run
-    Returns (port, container_id).
+    Returns (container_id, port).
     """
     global DOCKER_CLIENT
     if not DOCKER_CLIENT:
@@ -99,12 +98,14 @@ def start_container(directory):
             break
 
     if compose_file:
+        # TODO: Scrap compose-file and retry something else.
         # Compose file found, we can run it
         # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
+        # Might need to make an override file to connect our network with the docker-compose
         result = subprocess.run(
             [
                 "docker", "compose",
-                "-f", str(compose_file),
+                "-f", compose_file.name,
                 "--project-name", project_name,
                 "up", "-d", "--build",
             ],
@@ -121,6 +122,13 @@ def start_container(directory):
             raise RuntimeError(
                 f"docker compose up failed:\nSTDOUT: {result.stdout}\nSTDERR: {result.stderr}"
             )
+        
+        containers = DOCKER_CLIENT.containers.list(filters={"label": f"com.docker.compose.project={project_name}"})
+        if not containers:
+            raise RuntimeError(f"No containers found for project {project_name}")
+        
+        container = containers[0]
+        container.reload()
 
         container_id = project_name
         print(f"Compose project '{project_name}' started on port {port}")
@@ -131,11 +139,23 @@ def start_container(directory):
             container = DOCKER_CLIENT.containers.run(
                 project_name,
                 detach=True,
-                ports={"80/tcp": port},
-                name=f"fuzzer-{port}",
-                remove=False
+                name=project_name,
+                network=network_name,
+                remove=False,
+                # Attempt number 2 to try to airgap, just remove all ip stuff
+                dns=["0.0.0.0"],
+                sysctls={
+                    "net.ipv4.ip_forward": "0",
+                    "net.ipv4.conf.all.forwarding": "0",
+                },
+                # TODO: Figure this out as well, at bk we had a 5000 to web default but that might not be the case
+                # with actual tools later
+                ports={"5000/tcp": port},
             )
             container_id = container.id
+
+            container.reload()
+
         except Exception as e:
             # Exception happened, print and exit
             print(f"Warning: Could not connect to Docker: {e}")
@@ -164,7 +184,7 @@ def start_container(directory):
         )
         timer_thread.start()
 
-    return port, container_id
+    return container_id, port
 
 
 def stop_container(container_id):
@@ -182,7 +202,7 @@ def stop_container(container_id):
         result = subprocess.run(
             [
                 "docker", "compose",
-                "-f", str(compose_file),
+                "-f", Path(compose_file).name,
                 "--project-name", container_id,
                 "down", "--volumes", "--remove-orphans",
             ],
@@ -215,3 +235,24 @@ def stop_container(container_id):
     if container_id in active_containers:
         del active_containers[container_id]
         print(f"Removed {container_id} from active containers")
+
+def start_engine(filepath):
+    get_client()
+    print(filepath)
+    container_id, container_port  = start_container(filepath)
+    print(f"Container reachable at localhost:{container_port}")
+
+    time.sleep(2)
+
+    try:
+        import urllib.request
+        url = f"http://127.0.0.1:{container_port}/test"
+        with urllib.request.urlopen(url, timeout=5) as response:
+            body = response.read().decode()
+            print(body)
+    except AssertionError as e:
+        print(f"Test failed: {e}")
+    except Exception as e:
+        print(f"Could not reach /test endpoint: {e}")
+    
+    time.sleep(UPTIME)
