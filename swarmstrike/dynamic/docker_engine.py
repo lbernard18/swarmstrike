@@ -2,10 +2,10 @@
 import docker
 import os
 import random
-import json
 import time
 from pathlib import Path
 import threading
+import subprocess
 
 DOCKER_CLIENT = None    # Docker client
 active_containers = {}  # Note all active containers
@@ -25,6 +25,8 @@ def find_available_port():
     max_attempts = 100
     for _ in range(max_attempts):
         port = random.randint(10000, 60000)
+        # TODO: might be expensive for non-ctf infra, could just use incrementing port nums
+        # Or default to some port lmao
         if not any(c['port'] == port for c in active_containers.values()):
             return port
     raise Exception("Could not find available port!")
@@ -65,9 +67,10 @@ def delete_network(network_name):
         print(f"Warning: could not remove network {network_name}: {e}")
 
 
-def start_container(filepath):
+def start_container(directory):
     """
     Run a container from that filepath
+    filepath has the compose/docker file the dev wants to run
     Returns (port, container_id).
     """
     global DOCKER_CLIENT
@@ -78,25 +81,78 @@ def start_container(filepath):
     port = find_available_port()
     network_name = f"dynamic-engine-net-{port}"
     create_newtork(network_name)
+    project_name = f"dynamic-tester-{port}"
 
-    container = DOCKER_CLIENT.containers.run(
-        docker_url,
-        detach=True,
-        ports={"80/tcp": port},
-        name=f"fuzzer-{port}",
-        remove=False
-    )
+    # Validate file:
+    dir = Path(directory)
+    resolved = dir.resolve()
+    if not resolved.exists():
+        raise ValueError(f"Path does not exist: {dir}")
 
-    container_id = container.id
-    print(f"Started container {container_id} on port {port}")
+    # TODO: Do we make devs specify if they want a Dockerfile or docker-compose.yaml?
+    # Default to finding one here first.
+    compose_file = None
+    for name in ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"):
+        path = dir / name
+        if path.is_file():
+            compose_file = path
+            break
+
+    if compose_file:
+        # Compose file found, we can run it
+        # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
+        result = subprocess.run(
+            [
+                "docker", "compose",
+                "-f", str(compose_file),
+                "--project-name", project_name,
+                "up", "-d", "--build",
+            ],
+            cwd=str(directory),
+            # Manually hardcode some environment stuff here
+            # TODO: Make sure this works, might consider removing os.environ later.
+            env={**os.environ, "TESTER_HOST_PORT": str(port), "TESTER_NETWORK": network_name},
+            capture_output=True,
+            text=True,
+            shell=False,
+        )
+        if result.returncode != 0:
+            delete_network(network_name)
+            raise RuntimeError(
+                f"docker compose up failed:\nSTDOUT: {result.stdout}\nSTDERR: {result.stderr}"
+            )
+
+        container_id = project_name
+        print(f"Compose project '{project_name}' started on port {port}")
+    else:
+        try:
+            # Dockerfile, build and run normally
+            image, build_logs = DOCKER_CLIENT.images.build(path=str(directory), tag=project_name, rm=True)
+            container = DOCKER_CLIENT.containers.run(
+                project_name,
+                detach=True,
+                ports={"80/tcp": port},
+                name=f"fuzzer-{port}",
+                remove=False
+            )
+            container_id = container.id
+        except Exception as e:
+            # Exception happened, print and exit
+            print(f"Warning: Could not connect to Docker: {e}")
+            delete_network(network_name)
+            return
+   
+    # print(f"Started container {container_id} on port {port}")
 
     # Store in active containers
     active_containers[container_id] = {
         'port': port,
         'container_id': container_id,
-        'docker_url': docker_url,
+        'filepath': str(directory),
+        'network_name': network_name,
+        'compose_file': str(compose_file) if compose_file else None,
         'started_at': time.time(),
-        'uptime': UPTIME
+        'uptime': UPTIME,
     }
 
     # Start auto-stop timer if uptime is set
@@ -116,16 +172,45 @@ def stop_container(container_id):
     global DOCKER_CLIENT
     if not DOCKER_CLIENT:
         raise Exception("Docker client is not available")
-    try:
-        container = DOCKER_CLIENT.containers.get(container_id)
-        container.stop()
-        container.remove()
-        print(f"Stopped and removed container {container_id}")
-    except docker.errors.NotFound:
-        print(f"Container {container_id} not found (may have already been removed)")
-    except Exception as e:
-        print(f"Error stopping container {container_id}: {e}")
-        raise
+    
+    info = active_containers.get(container_id, {})
+    network_name = info.get('network_name')
+    compose_file = info.get('compose_file')
+
+    if compose_file:
+        # Delete compose file
+        result = subprocess.run(
+            [
+                "docker", "compose",
+                "-f", str(compose_file),
+                "--project-name", container_id,
+                "down", "--volumes", "--remove-orphans",
+            ],
+            cwd=info.get('filepath', '.'),
+            capture_output=True,
+            text=True,
+            shell=False,
+        )
+        if result.returncode != 0:
+            print(f"Warning: compose down had errors:\n{result.stderr}")
+        else:
+            print(f"Compose project '{container_id}' stopped")
+    else:
+        # Dockerfiles
+        try:
+            container = DOCKER_CLIENT.containers.get(container_id)
+            container.stop()
+            container.remove()
+            print(f"Stopped and removed container {container_id}")
+        except docker.errors.NotFound:
+            print(f"Container {container_id} not found (may have already been removed)")
+        except Exception as e:
+            print(f"Error stopping container {container_id}: {e}")
+            raise
+    
+    # Remove netwrk
+    if network_name:
+        delete_network(network_name)
 
     if container_id in active_containers:
         del active_containers[container_id]
