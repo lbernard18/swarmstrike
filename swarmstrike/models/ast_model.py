@@ -28,7 +28,11 @@ class Severity(enum.Enum):
     INFO     = 0
 
 # AST Node
+<<<<<<< HEAD
 @dataclass(kw_only=True)
+=======
+@dataclass
+>>>>>>> 4e67a4d (forgot dataclass annotation)
 class ASTNode:
     """
     How we go about parsing the tree
