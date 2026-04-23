@@ -53,9 +53,12 @@ class Report:
         if not flow.is_complete():
             # Return if not dne
             return
+<<<<<<< HEAD
         
         if flow in [f.flow for f in self.findings]:
             return
+=======
+>>>>>>> dd0579e (reporting stage 1)
 
         # Add severity
         severity = self.VULN_SEVERITY.get(flow.sink.vuln_class, Severity.INFO)
@@ -71,6 +74,7 @@ class Report:
     # Only return ones over "INFO" level severity.
     def by_severity(self):
         return sorted(
+<<<<<<< HEAD
             [f for f in self.findings if f.severity.value >= Severity.INFO.value],
             key=lambda f: (f.severity.value, not f.flow.sanitized, f.vuln_class), # tiebreak on name, if its sanitized
             reverse=True,
@@ -102,3 +106,9 @@ class Report:
                 lines.append(f"            {rel(node.file)}:{node.lineNum} ({node.name})")
             lines.append(f"    sink:   {rel(f.sink_file)}:{f.sink_line}")
         return "\n".join(lines)
+=======
+            [f for f in self.findings if f.severity.value >= Severity.INFO],
+            key=lambda f: f.severity.value,
+            reverse=True,
+        )
+>>>>>>> dd0579e (reporting stage 1)

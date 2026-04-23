@@ -28,11 +28,7 @@ class Severity(enum.Enum):
     INFO     = 0
 
 # AST Node
-<<<<<<< HEAD
 @dataclass(kw_only=True)
-=======
-@dataclass
->>>>>>> 4e67a4d (forgot dataclass annotation)
 class ASTNode:
     """
     How we go about parsing the tree
@@ -92,6 +88,10 @@ class TaintFlow:
             all(a.file == b.file and a.lineNum == b.lineNum
                 for a, b in zip(self.path, other.path))
         )
+
+    # Sanity check if theres a source and sink
+    def is_complete(self) -> bool:
+        return self.sink is not None
 
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:
