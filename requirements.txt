@@ -3,4 +3,8 @@ pyyaml
 loguru
 networkx
 tree_sitter
+<<<<<<< HEAD
 esprima==4.0.1
+=======
+esprima
+>>>>>>> 24059f8 (move over ast visitors)
