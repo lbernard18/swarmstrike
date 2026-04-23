@@ -99,6 +99,18 @@ class TaintFlow:
 
     # Flow summary
     def summary(self):
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+        num_nodes = len(self.path)
+        sink_name = self.sink.vuln_class.upper() if self.sink else "OPEN"
+        flow = f"{self.severity.name} | {sink_name} | {self.sanitized}\n" 
+        flow += f"  Source : {self.source}\n"
+        flow += f"  Sink   : {self.sink}\n"
+        flow += f"  Path   : {num_nodes} nodes\n"
+        flow += f"    {self.path[0]}\n"
+=======
+>>>>>>> 6b64363 (reporting stage 1)
         path = self.path
         num_nodes = len(path)
         flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n" \
@@ -106,6 +118,10 @@ class TaintFlow:
              + f"  Sink   : {self.sink}\n" \
              + f"  Path   : {num_nodes} nodes\n"
         flow += f"    {path[0]}\n"
+<<<<<<< HEAD
+=======
+>>>>>>> 5b060af (reporting stage 1)
+>>>>>>> 6b64363 (reporting stage 1)
         
         for node in range(1, num_nodes - 1):
             flow += f"    {self.path[node]}\n"
