@@ -73,12 +73,17 @@ class TaintFlow:
     sanitized: bool = False
     severity: Severity = Severity.INFO
 
+    # Sanity check if theres a source and sink
+    def is_complete(self) -> bool:
+        return self.sink is not None
+
     # Flow summary
     def summary(self):
+        path = self.path
         num_nodes = len(path)
-        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n"
-             + f"  Source : {self.source}\n"
-             + f"  Sink   : {self.sink}\n"
+        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n" \
+             + f"  Source : {self.source}\n" \
+             + f"  Sink   : {self.sink}\n" \
              + f"  Path   : {num_nodes} nodes\n"
         flow += f"    {path[0]}\n"
         
@@ -86,4 +91,4 @@ class TaintFlow:
             flow += f"    {path[node]}\n"
         flow += f"    {path[num_nodes-1]}"
 
-        return ret
+        return flow
