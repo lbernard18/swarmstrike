@@ -5,8 +5,13 @@ from .python_parser import PythonParser
 from .js_parser import JavaScriptParser
 from ..models.ast_model import TaintFlow
 from ..models.findings import Report, Severity
+<<<<<<< HEAD
 from .visitors import PythonVisitor, JavascriptVisitor
 from .globalctx import GlobalTaintContext
+=======
+from .visitor import TaintVisitor
+
+>>>>>>> 5b060af (reporting stage 1)
 
 # For both javascript and python parsers, do everything
 # Aggregate results after
@@ -42,5 +47,16 @@ class Analyzer:
         #     visitor.visit(tree)
         #     print(visitor.flows())
         #     self.report.add_flows(visitor.flows())
+        for file_path, tree in trees.items():
+            print(file_path)
+            visitor = TaintVisitor(filename=file_path)
+            visitor.visit(tree)
+            print(visitor.flows())
+            self.report.add_flows(visitor.flows())
+
+        trees = JavaScriptParser().parse_code(path)
+        for file_path, tree in trees.items():
+            # TODO: finish this.
+            pass
             
         return self.report

@@ -53,6 +53,7 @@ class Report:
         if not flow.is_complete():
             # Return if not dne
             return
+<<<<<<< HEAD
         
         # Really shitty implementaiton but we deduplicate if weve found the same flow already
         for existing in self.findings:
@@ -65,6 +66,8 @@ class Report:
                     for a, b in zip(existing.flow.path, flow.path))):
                 # The worlds shittiest if statement, dont judge me - Jono
                 return
+=======
+>>>>>>> 5b060af (reporting stage 1)
 
         # Add severity
         severity = self.VULN_SEVERITY.get(flow.sink.vuln_class, Severity.INFO)
