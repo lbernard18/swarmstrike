@@ -2,7 +2,11 @@
 import ast
 from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
+<<<<<<< HEAD
 from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
+=======
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
+>>>>>>> a84ddd7 (lock in and finish up visitor code for python)
 from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
@@ -12,6 +16,7 @@ class JavascriptVisitor():
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
 
+<<<<<<< HEAD
     def end_clean(self):
         self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
 
@@ -24,6 +29,14 @@ class JavascriptVisitor():
         for tf in self.taint_flows:
             print(tf.summary())
         print("--------------------------------------------------")
+=======
+class PythonVisitor(ast.NodeVisitor):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext):
+        self.filename = filename
+        self.ctx = ctx
+        self.taint_flows: list[TaintFlow] = []
+        self.tainted: dict[str, ASTNode] = {}
+>>>>>>> a84ddd7 (lock in and finish up visitor code for python)
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -38,6 +51,10 @@ class JavascriptVisitor():
 
                 target_node = Generic(
                     name=target_name, 
+<<<<<<< HEAD
+=======
+                    nodeType=NodeType.GENERIC, 
+>>>>>>> a84ddd7 (lock in and finish up visitor code for python)
                     file=self.filename, 
                     lineNum=node.lineno, 
                     language="python",
@@ -98,6 +115,10 @@ class JavascriptVisitor():
                 else:
                     result_node = Generic(
                         name=func_name,
+<<<<<<< HEAD
+=======
+                        nodeType=NodeType.GENERIC,
+>>>>>>> a84ddd7 (lock in and finish up visitor code for python)
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -120,6 +141,7 @@ class JavascriptVisitor():
             return self.ctx.function_returns[func_name]
 
         return None
+<<<<<<< HEAD
     
     def visit_BinOp(self, node: ast.BinOp):
         left_tainted = self.visit(node.left)
@@ -163,6 +185,8 @@ class JavascriptVisitor():
         if attribute_name in PYTHON_SOURCES:
             source = Source(
                 name=attribute_name,
+=======
+>>>>>>> a84ddd7 (lock in and finish up visitor code for python)
 
     # Visit attribute
     def visit_Attribute(self, node: ast.Attribute):
@@ -176,6 +200,7 @@ class JavascriptVisitor():
                 language="python",
                 raw=node
             )
+<<<<<<< HEAD
 
             tf = TaintFlow(
                 source = source,
@@ -227,6 +252,8 @@ class JavascriptVisitor():
         tainted_value = self.visit(node.value)
         return tainted_value
        
+=======
+>>>>>>> a84ddd7 (lock in and finish up visitor code for python)
             tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
             self.taint_flows.append(tf)
             self.ctx.register_flow(tf)
