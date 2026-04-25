@@ -4,8 +4,9 @@ from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
 from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
 from pathlib import Path
+from .globalctx import GlobalTaintContext 
 
-class TaintVisitor(ast.NodeVisitor):
+class JavascriptVisitor():
     def __init__(self, filename: Path):
         self.filename = filename
         self.taint_flows: list[TaintFlow] = []
@@ -25,7 +26,7 @@ class TaintVisitor(ast.NodeVisitor):
         print("--------------------------------------------------")
 
     def visit_Name(self, node: ast.Name):
-        return self.tainted.get(node.id)
+        return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
 
     def visit_Assign(self, node: ast.Assign):
         tainted_node = self.visit(node.value)
@@ -43,6 +44,7 @@ class TaintVisitor(ast.NodeVisitor):
                     raw=target
                 )
                 self.tainted[target_name] = target_node
+                self.ctx.add_global(target_name, target_node) # Add node to global context
                 self.propagate_flow(tainted_node, target_node)
         else:
             # If we have multiple targets
@@ -51,6 +53,9 @@ class TaintVisitor(ast.NodeVisitor):
                 if not target_name: continue
 
                 self.tainted.pop(target_name, None)
+        
+        # Visit children as well
+        self.generic_visit(node)
         return None    
 
     def visit_Call(self, node: ast.Call):
@@ -73,6 +78,7 @@ class TaintVisitor(ast.NodeVisitor):
                 sanitized=False
             )
             self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
             return source
         
         # We also check that the arguments aren't untrusted
@@ -87,7 +93,8 @@ class TaintVisitor(ast.NodeVisitor):
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
-                        raw=node
+                        raw=node,
+                        vuln_class=PYTHON_SINKS[func_name]
                     )
                 else:
                     result_node = Generic(
@@ -98,9 +105,21 @@ class TaintVisitor(ast.NodeVisitor):
                         raw=node
                     )
 
+                # Need to go cross-file :)      
+                if func_name in self.ctx.function_params:
+                    param_names = self.ctx.function_params[func_name]
+                    if i < len(param_names):
+                        self.ctx.add_global(param_names[i], tainted_origin)
+
                 self.propagate_flow(tainted_origin, result_node)
+
+                if func_name in self.ctx.function_returns:
+                        return self.ctx.function_returns[func_name]
                 return result_node
-        
+            
+        if func_name in self.ctx.function_returns:
+            return self.ctx.function_returns[func_name]
+
         return None
     
     def visit_BinOp(self, node: ast.BinOp):
@@ -200,10 +219,6 @@ class TaintVisitor(ast.NodeVisitor):
         # The subscript is tainted if the base object is tainted
         tainted_value = self.visit(node.value)
         return tainted_value
-
-
-
-    
        
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
@@ -224,7 +239,6 @@ class TaintVisitor(ast.NodeVisitor):
                         sanitized=f.sanitized
                     )
                     new_flows.append(new_tf)
-        
         # Append all the new taint flows
         self.taint_flows.extend(new_flows)
 

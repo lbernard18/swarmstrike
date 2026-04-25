@@ -4,7 +4,10 @@ import click
 from pathlib import Path
 from ..static.analyzer import Analyzer
 from ..models.findings import Report
+<<<<<<< HEAD
 from ..config.loader import build_effective_config, ConfigError
+=======
+>>>>>>> 0684aa8 (lock in and finish up visitor code for python)
 
 # The main command
 @click.command()
@@ -13,6 +16,14 @@ from ..config.loader import build_effective_config, ConfigError
     required=False, default="./", 
     help='The target you are running things on (defaults to the current directory)'
 )
+<<<<<<< HEAD
+=======
+def main(target):
+    print(f"Testing with target: {target}")
+
+    # Setup/parse command arguments
+    target_path = Path(target).resolve()
+>>>>>>> 0684aa8 (lock in and finish up visitor code for python)
 
 @click.option(
     "-c",
@@ -50,7 +61,11 @@ def main(target, config_path, show_effective_config):
         return
 
     # Run flow, return all potential sinks
+<<<<<<< HEAD
     analyzer = Analyzer(effective_config)
+=======
+    analyzer = Analyzer()
+>>>>>>> 0684aa8 (lock in and finish up visitor code for python)
     report = analyzer.analyze(target_path)
     print(report)
 
