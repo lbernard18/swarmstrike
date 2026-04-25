@@ -60,12 +60,12 @@ class JavascriptVisitor():
 
     def visit_Call(self, node: ast.Call):
         func_name = self.resolve_name(node.func)
-        print(f"Scanning function '{func_name}'")
 
         # First, we check if the function isn't an untrusted source
         if func_name in PYTHON_SOURCES:
             source = Source(
                 name=func_name, 
+                nodeType=NodeType.SOURCE, 
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
@@ -82,14 +82,13 @@ class JavascriptVisitor():
             return source
         
         # We also check that the arguments aren't untrusted
-        for arg in node.args:
-            print(f"Argument : {self.resolve_name(arg)}")
+        for i, arg in enumerate(node.args):
             tainted_origin = self.visit(arg)
             if tainted_origin:
-                print("Tainted")
                 if func_name in PYTHON_SINKS:
                     result_node = Sink(
                         name=func_name,
+                        nodeType=NodeType.SINK,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -164,6 +163,14 @@ class JavascriptVisitor():
         if attribute_name in PYTHON_SOURCES:
             source = Source(
                 name=attribute_name,
+
+    # Visit attribute
+    def visit_Attribute(self, node: ast.Attribute):
+        name = self.resolve_name(node)
+        if name and name in PYTHON_SOURCES:
+            source = Source(
+                name=name,
+                nodeType=NodeType.SOURCE,
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
@@ -220,6 +227,48 @@ class JavascriptVisitor():
         tainted_value = self.visit(node.value)
         return tainted_value
        
+            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
+            return source
+        return self.tainted.get(name) or self.ctx.globals.get(name)
+        
+    def visit_FunctionDef(self, node: ast.FunctionDef):
+        param_names = [arg.arg for arg in node.args.args]
+        self.ctx.function_params[node.name] = param_names
+
+        # This is for pass 2 multiple functions
+        # Just grab all params and see if they exit, if they do copy it over to the funcdef
+        for param in param_names:
+            if param in self.ctx.globals:
+                # Seed flow for each origin
+                for tainted_origin in self.ctx.globals[param]:
+                    param_node = Source(
+                        name=param,
+                        nodeType=NodeType.SOURCE,
+                        file=self.filename,
+                        lineNum=node.lineno,
+                        language="python",
+                        raw=node
+                    )
+                    tf = TaintFlow(
+                        source=tainted_origin if isinstance(tainted_origin, Source) else Source(
+                            name=tainted_origin.name,
+                            nodeType=NodeType.SOURCE,
+                            file=tainted_origin.file,
+                            lineNum=tainted_origin.lineNum,
+                            language="python",
+                            raw=tainted_origin.raw
+                        ),
+                        sink=None,
+                        path=[param_node],
+                        sanitized=False
+                    )
+                    self.taint_flows.append(tf)
+                    self.tainted[param] = param_node
+    
+        self.generic_visit(node)
+
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
 
@@ -262,5 +311,19 @@ class JavascriptVisitor():
         else:
             #Implement the rest
             return None
+        
+        if isinstance(node, ast.Attribute):
+            # Attributes
+            prefix = self.resolve_name(node.value)
+            if prefix:
+                return f"{prefix}.{node.attr}"
+
+        # Subscripts
+        if isinstance(node, ast.Subscript):
+            return self.resolve_name(node.value)
+
+    # Return only flows that have reached a sink    
+    def flows(self) -> list[TaintFlow]:
+        return [f for f in self.taint_flows if f.is_complete()]
 
     
