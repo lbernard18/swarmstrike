@@ -13,11 +13,14 @@ def cmdi_direct():
     cmd = request.args          # source
     os.system(cmd)              # sink: cmdi
 
+<<<<<<< HEAD
 def cmdi_direct():
     cmd = request.args          # source
     aaa = cmd + "asdf"
     os.system(aaa)              # sink: cmdi
 
+=======
+>>>>>>> 78aacea (lock in and finish up visitor code for python)
 
 @app.route("/cmdi/subprocess")
 def cmdi_subprocess():

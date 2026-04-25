@@ -80,32 +80,7 @@ class Report:
     # Only return ones over "INFO" level severity.
     def by_severity(self):
         return sorted(
-<<<<<<< HEAD
-            [f for f in self.findings if f.severity.value >= Severity.INFO.value],
-            key=lambda f: (f.severity.value, f.vuln_class), # tiebreak on name
-            reverse=True,
-        )
-    
-    # Sample print
-    def __str__(self):
-        cwd = Path.cwd()
-        def rel(p):
-            try:
-                return Path(p).relative_to(cwd)
-            except ValueError:
-                return p
-
-        lines = []
-        for f in self.by_severity():
-            lines.append(f"vuln of {f.severity.name} level {f.vuln_class}")
-            lines.append(f"    source: {rel(f.source_file)}:{f.source_line}")
-            for node in f.flow.path[1:-1]:
-                lines.append(f"            {rel(node.file)}:{node.lineNum} ({node.name})")
-            lines.append(f"    sink:   {rel(f.sink_file)}:{f.sink_line}")
-        return "\n".join(lines)
-=======
             [f for f in self.findings if f.severity.value >= Severity.INFO],
             key=lambda f: f.severity.value,
             reverse=True,
         )
->>>>>>> 60f0f4d (reporting stage 1)
