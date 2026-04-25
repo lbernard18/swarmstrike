@@ -15,6 +15,7 @@ PYTHON_SINKS: dict[str, str] = {
     "pickle.loads"          : "deserialization",
     "yaml.load"             : "deserialization",
     "render_template_string": "ssti",
+    "print"                 : "info",
 }
 
 JS_SINKS: dict[str, str] = {
