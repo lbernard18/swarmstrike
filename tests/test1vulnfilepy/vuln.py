@@ -123,13 +123,13 @@ def safe_literal():
 
 @app.route("/safe/overwrite")
 def safe_overwrite():
-    user_input = request.args   # source — tainted
-    user_input = "safe string"  # overwrite — untainted
+    user_input = request.args   # source - tainted
+    user_input = "safe string"  # overwrite - untainted
     eval(user_input)            # should NOT be flagged
 
 
 @app.route("/safe/unrelated")
 def safe_unrelated():
-    tainted = request.args      # source — tainted, never reaches a sink
+    tainted = request.args      # source - tainted, never reaches a sink
     clean = "SELECT 1"          # not tainted
     cursor.execute(clean)       # should NOT be flagged
