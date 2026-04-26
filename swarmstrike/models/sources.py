@@ -11,6 +11,7 @@ PYTHON_SOURCES: dict[str, str] = {
     # Not sure if these actually are needed but good to make note of
     # environment vars/input/argv could also be sources but assume those are secured by the developer?
     # "open"                  : "file read",
+    "input"          : "Standard input",
 }
 
 JS_SOURCES: dict[str, str] = {

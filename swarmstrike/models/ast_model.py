@@ -28,6 +28,7 @@ class Severity(enum.Enum):
     INFO     = 0
 
 # AST Node
+@dataclass(kw_only=True)
 class ASTNode:
     """
     How we go about parsing the tree
@@ -45,20 +46,25 @@ class ASTNode:
         return f"[{self.nodeType.value}] {self.name} @ {self.file}:{self.lineNum}"
 
 # all the AST Nodes - names are self explanatory
+@dataclass(kw_only=True)
 class Source(ASTNode):   
-    kind: NodeKind = field(default=NodeKind.SOURCE, init=False)
+    nodeType: NodeType = field(default=NodeType.SOURCE, init=False)
 
+@dataclass(kw_only=True)
 class Sink(ASTNode):
-    kind: NodeKind = field(default=NodeKind.SINK, init=False)
+    nodeType: NodeType = field(default=NodeType.SINK, init=False)
     vuln_class: str = "unknown"
 
+@dataclass(kw_only=True)
 class Sanitizer(ASTNode):
-    kind: NodeKind = field(default=NodeKind.SANITIZER, init=False)
+    nodeType: NodeType = field(default=NodeType.SANITIZER, init=False)
 
+@dataclass(kw_only=True)
 class Generic(ASTNode):
-    kind: NodeKind = field(default=NodeKind.GENERIC, init=False)
+    nodeType: NodeType = field(default=NodeType.GENERIC, init=False)
 
 # flows
+@dataclass
 class TaintFlow:
     # CFG Flow:
     source: Source
@@ -69,15 +75,16 @@ class TaintFlow:
 
     # Flow summary
     def summary(self):
-        num_nodes = len(path)
-        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n"
-             + f"  Source : {self.source}\n"
-             + f"  Sink   : {self.sink}\n"
-             + f"  Path   : {num_nodes} nodes\n"
-        flow += f"    {path[0]}\n"
+        num_nodes = len(self.path)
+        sink_name = self.sink.vuln_class.upper() if self.sink else "OPEN"
+        flow = f"{self.severity.name} | {sink_name} | {self.sanitized}\n" 
+        flow += f"  Source : {self.source}\n"
+        flow += f"  Sink   : {self.sink}\n"
+        flow += f"  Path   : {num_nodes} nodes\n"
+        flow += f"    {self.path[0]}\n"
         
         for node in range(1, num_nodes - 1):
-            flow += f"    {path[node]}\n"
-        flow += f"    {path[num_nodes-1]}"
+            flow += f"    {self.path[node]}\n"
+        flow += f"    {self.path[num_nodes-1]}"
 
-        return ret
+        return flow
