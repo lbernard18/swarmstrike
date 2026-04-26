@@ -134,6 +134,63 @@ class PythonVisitor(ast.NodeVisitor):
             self.ctx.register_flow(tf)
             return source
         return self.tainted.get(name) or self.ctx.globals.get(name)
+    
+    def visit_BinOp(self, node: ast.BinOp):
+        left_tainted = self.visit(node.left)
+        right_tainted = self.visit(node.right)
+
+        if not left_tainted and not right_tainted:
+            return None
+
+        op_node = Generic(
+            name=self.resolve_name(node) or "BinOp",
+            nodeType=NodeType.GENERIC,
+            file=self.filename,
+            lineNum=node.lineno,
+            language="python",
+            raw=node,
+        )
+
+        if left_tainted:
+            self.propagate_flow(left_tainted, op_node)
+        if right_tainted:
+            self.propagate_flow(right_tainted, op_node)
+
+        return op_node
+    
+    def visit_JoinedStr(self, node: ast.JoinedStr):
+        tainted_parts = [
+            t for t in (self.visit(v) for v in node.values) if t is not None
+        ]
+
+        if not tainted_parts:
+            return None
+
+        joined_node = Generic(
+            name="JoinedStr",
+            nodeType=NodeType.GENERIC,
+            file=self.filename,
+            lineNum=node.lineno,
+            language="python",
+            raw=node,
+        )
+
+        for t in tainted_parts:
+            self.propagate_flow(t, joined_node)
+
+        return joined_node
+
+    def visit_FormattedValue(self, node: ast.FormattedValue):
+        return self.visit(node.value)
+    
+    def visit_Expr(self, node: ast.Expr):
+        return self.visit(node.value)
+
+    def visit_Module(self, node: ast.Module):
+        self.generic_visit(node)
+
+    def visit_ClassDef(self, node: ast.ClassDef):
+        self.generic_visit(node)
         
     def visit_FunctionDef(self, node: ast.FunctionDef):
         param_names = [arg.arg for arg in node.args.args]
