@@ -9,12 +9,13 @@ PYTHON_SINKS: dict[str, str] = {
     "eval"                  : "rce",
     "exec"                  : "rce",
     "compile"               : "rce",
-    "cursor.execute"        : "sqli", # TODO: type checking oon these sqli objects
+    "cursor.execute"        : "sqli",
     "connection.execute"    : "sqli",
     "open"                  : "path-traversal",
     "pickle.loads"          : "deserialization",
     "yaml.load"             : "deserialization",
     "render_template_string": "ssti",
+    "print"                 : "info",
 }
 
 JS_SINKS: dict[str, str] = {
