@@ -9,7 +9,7 @@ PYTHON_SINKS: dict[str, str] = {
     "eval"                  : "rce",
     "exec"                  : "rce",
     "compile"               : "rce",
-    "cursor.execute"        : "sqli", # TODO: type checking oon these sqli objects
+    "cursor.execute"        : "sqli",
     "connection.execute"    : "sqli",
     "open"                  : "path-traversal",
     "pickle.loads"          : "deserialization",
