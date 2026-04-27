@@ -2,30 +2,20 @@
 import ast
 from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
-from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
 from pathlib import Path
+from .globalctx import GlobalTaintContext 
 
-class TaintVisitor(ast.NodeVisitor):
-    def __init__(self, filename: Path):
+class PythonVisitor(ast.NodeVisitor):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext):
         self.filename = filename
+        self.ctx = ctx
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
-
-    def end_clean(self):
-        self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
-
-    def report(self, clean=True):
-        if clean:
-            self.end_clean()
-        print("--------------------- REPORT ---------------------")
-        if not self.taint_flows:
-            print("No complete taint flows found")
-        for tf in self.taint_flows:
-            print(tf.summary())
-        print("--------------------------------------------------")
+        self.import_aliases: dict[str, str] = {}
 
     def visit_Name(self, node: ast.Name):
-        return self.tainted.get(node.id)
+        return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
 
     def visit_Assign(self, node: ast.Assign):
         tainted_node = self.visit(node.value)
@@ -43,6 +33,7 @@ class TaintVisitor(ast.NodeVisitor):
                     raw=target
                 )
                 self.tainted[target_name] = target_node
+                self.ctx.add_global(target_name, target_node) # Add node to global context
                 self.propagate_flow(tainted_node, target_node)
         else:
             # If we have multiple targets
@@ -51,11 +42,13 @@ class TaintVisitor(ast.NodeVisitor):
                 if not target_name: continue
 
                 self.tainted.pop(target_name, None)
+        
+        # Visit children as well
+        self.generic_visit(node)
         return None    
 
     def visit_Call(self, node: ast.Call):
         func_name = self.resolve_name(node.func)
-        print(f"Scanning function '{func_name}'")
 
         # First, we check if the function isn't an untrusted source
         if func_name in PYTHON_SOURCES:
@@ -73,21 +66,21 @@ class TaintVisitor(ast.NodeVisitor):
                 sanitized=False
             )
             self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
             return source
         
         # We also check that the arguments aren't untrusted
-        for arg in node.args:
-            print(f"Argument : {self.resolve_name(arg)}")
+        for i, arg in enumerate(node.args):
             tainted_origin = self.visit(arg)
             if tainted_origin:
-                print("Tainted")
                 if func_name in PYTHON_SINKS:
                     result_node = Sink(
                         name=func_name,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
-                        raw=node
+                        raw=node,
+                        vuln_class=PYTHON_SINKS[func_name]
                     )
                 else:
                     result_node = Generic(
@@ -98,10 +91,39 @@ class TaintVisitor(ast.NodeVisitor):
                         raw=node
                     )
 
+                # Need to go cross-file :)      
+                if func_name in self.ctx.function_params:
+                    param_names = self.ctx.function_params[func_name]
+                    if i < len(param_names):
+                        self.ctx.add_global(param_names[i], tainted_origin)
+
                 self.propagate_flow(tainted_origin, result_node)
+
+                if func_name in self.ctx.function_returns:
+                        return self.ctx.function_returns[func_name]
                 return result_node
-        
+            
+        if func_name in self.ctx.function_returns:
+            return self.ctx.function_returns[func_name]
+
         return None
+
+    # Visit attribute
+    def visit_Attribute(self, node: ast.Attribute):
+        name = self.resolve_name(node)
+        if name and name in PYTHON_SOURCES:
+            source = Source(
+                name=name,
+                file=self.filename,
+                lineNum=node.lineno,
+                language="python",
+                raw=node
+            )
+            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
+            return source
+        return self.tainted.get(name) or self.ctx.globals.get(name)
     
     def visit_BinOp(self, node: ast.BinOp):
         left_tainted = self.visit(node.left)
@@ -109,15 +131,13 @@ class TaintVisitor(ast.NodeVisitor):
 
         if not left_tainted and not right_tainted:
             return None
-        
-        binop_name = self.resolve_name(node)
 
         op_node = Generic(
-            name=binop_name,
+            name=self.resolve_name(node) or "BinOp",
             file=self.filename,
             lineNum=node.lineno,
             language="python",
-            raw=node
+            raw=node,
         )
 
         if left_tainted:
@@ -134,33 +154,43 @@ class TaintVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_FunctionDef(self, node):
+        param_names = [arg.arg for arg in node.args.args]
+        self.ctx.function_params[node.name] = param_names
+
+        # Check each parameter as well
+        for param in param_names:
+            if param in self.ctx.globals:
+                for tainted_origin in self.ctx.globals[param]:
+                    param_node = Source(
+                        name=param,
+                        file=self.filename,
+                        lineNum=node.lineno,
+                        language="python",
+                        raw=node,
+                    )
+                    source = (
+                        tainted_origin
+                        if isinstance(tainted_origin, Source)
+                        else Source(
+                            name=tainted_origin.name,
+                            file=tainted_origin.file,
+                            lineNum=tainted_origin.lineNum,
+                            language="python",
+                            raw=tainted_origin.raw,
+                        )
+                    )
+                    tf = TaintFlow(
+                        source=source,
+                        sink=None,
+                        path=[param_node],
+                        sanitized=False,
+                    )
+                    self.taint_flows.append(tf)
+                    self.tainted[param] = param_node
+ 
         self.generic_visit(node)
 
     def visit_Expr(self, node: ast.Expr):
-        return self.visit(node.value)
-    
-    def visit_Attribute(self, node: ast.Attribute):
-        attribute_name = self.resolve_name(node)
-
-        if attribute_name in PYTHON_SOURCES:
-            source = Source(
-                name=attribute_name,
-                file=self.filename,
-                lineNum=node.lineno,
-                language="python",
-                raw=node
-            )
-
-            tf = TaintFlow(
-                source = source,
-                sink=None,
-                path = [source],
-                sanitized=False
-            )
-            self.taint_flows.append(tf)
-
-            return source
-
         return self.visit(node.value)
     
     def visit_JoinedStr(self, node: ast.JoinedStr):
@@ -200,10 +230,19 @@ class TaintVisitor(ast.NodeVisitor):
         # The subscript is tainted if the base object is tainted
         tainted_value = self.visit(node.value)
         return tainted_value
-
-
-
     
+    # Do imports as well
+    def visit_Import(self, node: ast.Import):
+        for alias in node.names:
+            if alias.asname:
+                self.import_aliases[alias.asname] = alias.name
+
+    def visit_ImportFrom(self, node: ast.ImportFrom):
+        module = node.module or ""
+        for alias in node.names:
+            if alias.asname:
+                canonical = f"{module}.{alias.name}" if module else alias.name
+                self.import_aliases[alias.asname] = canonical
        
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
@@ -224,29 +263,24 @@ class TaintVisitor(ast.NodeVisitor):
                         sanitized=f.sanitized
                     )
                     new_flows.append(new_tf)
-        
         # Append all the new taint flows
         self.taint_flows.extend(new_flows)
 
     def resolve_name(self, node):
         if isinstance(node, ast.Name):
-            return node.id
-        elif isinstance(node, ast.Attribute):
-            value_name = self.resolve_name(node.value)
-            return f"{value_name}.{node.attr}" if value_name else node.attr
-        elif isinstance(node, ast.BinOp):
-            if isinstance(node.op, ast.Add):
-                return "+"
-            elif isinstance(node.op, ast.Sub):
-                return "-"
-            elif isinstance(node.op, ast.Mult):
-                return "*"
-            elif isinstance(node.op, ast.Div):
-                return "/"
-            else:
-                return "Opp"
-        else:
-            #Implement the rest
-            return None
+            return self.import_aliases.get(node.id, node.id)
+        
+        if isinstance(node, ast.Attribute):
+            # Attributes
+            prefix = self.resolve_name(node.value)
+            if prefix:
+                return f"{prefix}.{node.attr}"
 
-    
+        # Subscripts
+        if isinstance(node, ast.Subscript):
+            return self.resolve_name(node.value)
+
+    # Return only flows that have reached a sink    
+    def flows(self) -> list[TaintFlow]:
+        return [f for f in self.taint_flows if f.is_complete()]
+

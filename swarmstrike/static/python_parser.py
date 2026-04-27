@@ -6,7 +6,7 @@ class PythonParser:
     def __init__(self):
         self.trees = {}
 
-    def parseCode(self, path: Path):
+    def parse_code(self, path: Path):
         for file_path in path.rglob("*.py"):
             try:
                 if file_path.is_file():

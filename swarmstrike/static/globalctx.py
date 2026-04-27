@@ -1,0 +1,26 @@
+from ..models.ast_model import TaintFlow,ASTNode
+
+# Keep track of all flows across files.
+class GlobalTaintContext:
+    def __init__(self):
+        # Need multiple in case they have the same name
+        self.globals: dict[str, list[ASTNode]] = {}
+        self.function_returns: dict[str, ASTNode] = {}
+        self.function_params: dict[str, list[str]] = {}
+        self.flows: list[TaintFlow] = []
+
+    def register_flow(self, flow: TaintFlow):
+        self.flows.append(flow)
+
+    def add_global(self, name: str, node: ASTNode):
+        if name not in self.globals:
+            self.globals[name] = []
+        self.globals[name].append(node)
+
+    # For js, makes things easier
+    def register_function_return(self, func_name: str, node: ASTNode):
+        self.function_returns[func_name] = node
+
+    def get_global(self, name: str) -> ASTNode | None:
+        nodes = self.globals.get(name)
+        return nodes[-1] if nodes else None
