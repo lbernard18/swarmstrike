@@ -79,13 +79,13 @@ class TaintFlow:
 
     # Flow summary
     def summary(self):
-        num_nodes = len(self.path)
-        sink_name = self.sink.vuln_class.upper() if self.sink else "OPEN"
-        flow = f"{self.severity.name} | {sink_name} | {self.sanitized}\n" 
-        flow += f"  Source : {self.source}\n"
-        flow += f"  Sink   : {self.sink}\n"
-        flow += f"  Path   : {num_nodes} nodes\n"
-        flow += f"    {self.path[0]}\n"
+        path = self.path
+        num_nodes = len(path)
+        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n" \
+             + f"  Source : {self.source}\n" \
+             + f"  Sink   : {self.sink}\n" \
+             + f"  Path   : {num_nodes} nodes\n"
+        flow += f"    {path[0]}\n"
         
         for node in range(1, num_nodes - 1):
             flow += f"    {self.path[node]}\n"

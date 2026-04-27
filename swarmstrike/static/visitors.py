@@ -2,7 +2,7 @@
 import ast
 from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
-from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
 from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
@@ -12,18 +12,12 @@ class JavascriptVisitor():
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
 
-    def end_clean(self):
-        self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
-
-    def report(self, clean=True):
-        if clean:
-            self.end_clean()
-        print("--------------------- REPORT ---------------------")
-        if not self.taint_flows:
-            print("No complete taint flows found")
-        for tf in self.taint_flows:
-            print(tf.summary())
-        print("--------------------------------------------------")
+class PythonVisitor(ast.NodeVisitor):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext):
+        self.filename = filename
+        self.ctx = ctx
+        self.taint_flows: list[TaintFlow] = []
+        self.tainted: dict[str, ASTNode] = {}
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -38,6 +32,7 @@ class JavascriptVisitor():
 
                 target_node = Generic(
                     name=target_name, 
+                    nodeType=NodeType.GENERIC, 
                     file=self.filename, 
                     lineNum=node.lineno, 
                     language="python",
@@ -60,12 +55,12 @@ class JavascriptVisitor():
 
     def visit_Call(self, node: ast.Call):
         func_name = self.resolve_name(node.func)
-        print(f"Scanning function '{func_name}'")
 
         # First, we check if the function isn't an untrusted source
         if func_name in PYTHON_SOURCES:
             source = Source(
                 name=func_name, 
+                nodeType=NodeType.SOURCE, 
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
@@ -82,14 +77,13 @@ class JavascriptVisitor():
             return source
         
         # We also check that the arguments aren't untrusted
-        for arg in node.args:
-            print(f"Argument : {self.resolve_name(arg)}")
+        for i, arg in enumerate(node.args):
             tainted_origin = self.visit(arg)
             if tainted_origin:
-                print("Tainted")
                 if func_name in PYTHON_SINKS:
                     result_node = Sink(
                         name=func_name,
+                        nodeType=NodeType.SINK,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -99,6 +93,7 @@ class JavascriptVisitor():
                 else:
                     result_node = Generic(
                         name=func_name,
+                        nodeType=NodeType.GENERIC,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -121,6 +116,24 @@ class JavascriptVisitor():
             return self.ctx.function_returns[func_name]
 
         return None
+
+    # Visit attribute
+    def visit_Attribute(self, node: ast.Attribute):
+        name = self.resolve_name(node)
+        if name and name in PYTHON_SOURCES:
+            source = Source(
+                name=name,
+                nodeType=NodeType.SOURCE,
+                file=self.filename,
+                lineNum=node.lineno,
+                language="python",
+                raw=node
+            )
+            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
+            return source
+        return self.tainted.get(name) or self.ctx.globals.get(name)
     
     def visit_BinOp(self, node: ast.BinOp):
         left_tainted = self.visit(node.left)
@@ -128,15 +141,14 @@ class JavascriptVisitor():
 
         if not left_tainted and not right_tainted:
             return None
-        
-        binop_name = self.resolve_name(node)
 
         op_node = Generic(
-            name=binop_name,
+            name=self.resolve_name(node) or "BinOp",
+            nodeType=NodeType.GENERIC,
             file=self.filename,
             lineNum=node.lineno,
             language="python",
-            raw=node
+            raw=node,
         )
 
         if left_tainted:
@@ -245,22 +257,19 @@ class JavascriptVisitor():
     def resolve_name(self, node):
         if isinstance(node, ast.Name):
             return node.id
-        elif isinstance(node, ast.Attribute):
-            value_name = self.resolve_name(node.value)
-            return f"{value_name}.{node.attr}" if value_name else node.attr
-        elif isinstance(node, ast.BinOp):
-            if isinstance(node.op, ast.Add):
-                return "+"
-            elif isinstance(node.op, ast.Sub):
-                return "-"
-            elif isinstance(node.op, ast.Mult):
-                return "*"
-            elif isinstance(node.op, ast.Div):
-                return "/"
-            else:
-                return "Opp"
-        else:
-            #Implement the rest
-            return None
+        
+        if isinstance(node, ast.Attribute):
+            # Attributes
+            prefix = self.resolve_name(node.value)
+            if prefix:
+                return f"{prefix}.{node.attr}"
+
+        # Subscripts
+        if isinstance(node, ast.Subscript):
+            return self.resolve_name(node.value)
+
+    # Return only flows that have reached a sink    
+    def flows(self) -> list[TaintFlow]:
+        return [f for f in self.taint_flows if f.is_complete()]
 
     
