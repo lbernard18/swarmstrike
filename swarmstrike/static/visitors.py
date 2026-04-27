@@ -2,11 +2,7 @@
 import ast
 from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
-<<<<<<< HEAD
 from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
-=======
-from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
->>>>>>> a84ddd7 (lock in and finish up visitor code for python)
 from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
@@ -16,7 +12,6 @@ class JavascriptVisitor():
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
 
-<<<<<<< HEAD
     def end_clean(self):
         self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
 
@@ -29,14 +24,6 @@ class JavascriptVisitor():
         for tf in self.taint_flows:
             print(tf.summary())
         print("--------------------------------------------------")
-=======
-class PythonVisitor(ast.NodeVisitor):
-    def __init__(self, filename: Path, ctx: GlobalTaintContext):
-        self.filename = filename
-        self.ctx = ctx
-        self.taint_flows: list[TaintFlow] = []
-        self.tainted: dict[str, ASTNode] = {}
->>>>>>> a84ddd7 (lock in and finish up visitor code for python)
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -52,9 +39,12 @@ class PythonVisitor(ast.NodeVisitor):
                 target_node = Generic(
                     name=target_name, 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
                     nodeType=NodeType.GENERIC, 
 >>>>>>> a84ddd7 (lock in and finish up visitor code for python)
+=======
+>>>>>>> ee2ee5b (resolve final things)
                     file=self.filename, 
                     lineNum=node.lineno, 
                     language="python",
@@ -82,7 +72,6 @@ class PythonVisitor(ast.NodeVisitor):
         if func_name in PYTHON_SOURCES:
             source = Source(
                 name=func_name, 
-                nodeType=NodeType.SOURCE, 
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
@@ -105,7 +94,6 @@ class PythonVisitor(ast.NodeVisitor):
                 if func_name in PYTHON_SINKS:
                     result_node = Sink(
                         name=func_name,
-                        nodeType=NodeType.SINK,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -116,9 +104,12 @@ class PythonVisitor(ast.NodeVisitor):
                     result_node = Generic(
                         name=func_name,
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
                         nodeType=NodeType.GENERIC,
 >>>>>>> a84ddd7 (lock in and finish up visitor code for python)
+=======
+>>>>>>> ee2ee5b (resolve final things)
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -142,6 +133,26 @@ class PythonVisitor(ast.NodeVisitor):
 
         return None
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+
+    # Visit attribute
+    def visit_Attribute(self, node: ast.Attribute):
+        name = self.resolve_name(node)
+        if name and name in PYTHON_SOURCES:
+            source = Source(
+                name=name,
+                file=self.filename,
+                lineNum=node.lineno,
+                language="python",
+                raw=node
+            )
+            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
+            return source
+        return self.tainted.get(name) or self.ctx.globals.get(name)
+>>>>>>> ee2ee5b (resolve final things)
     
     def visit_BinOp(self, node: ast.BinOp):
         left_tainted = self.visit(node.left)
@@ -153,7 +164,11 @@ class PythonVisitor(ast.NodeVisitor):
         binop_name = self.resolve_name(node)
 
         op_node = Generic(
+<<<<<<< HEAD
             name=binop_name,
+=======
+            name=self.resolve_name(node) or "BinOp",
+>>>>>>> ee2ee5b (resolve final things)
             file=self.filename,
             lineNum=node.lineno,
             language="python",
