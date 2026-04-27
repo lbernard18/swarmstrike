@@ -20,27 +20,26 @@ class Analyzer:
     # Analyze all python/js files under directory
     def analyze(self, path):
         # Python first
-        trees = PythonParser().parse_code(path)
+        py_trees = PythonParser().parse_code(path)
 
         # Need to do two-pass sadly, otherwise it wont work
         # Learned this trick in cse 401 :)
         # Pass 1: register all function definitions across files
-        for file_path, tree in trees.items():
+        for file_path, tree in py_trees.items():
             visitor = PythonVisitor(filename=file_path, ctx=self.pyctx)
             visitor.visit(tree)
             self.visitors[file_path] = visitor
 
         # Pass 2: re-visit with full global context populated
-        for file_path, tree in trees.items():
+        for file_path, tree in py_trees.items():
             visitor = PythonVisitor(filename=file_path, ctx=self.pyctx)
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
-        # trees = JavaScriptParser().parse_code(path)
-        # for file_path, tree in trees.items():
-        #     visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx)
-        #     visitor.visit(tree)
-        #     print(visitor.flows())
-        #     self.report.add_flows(visitor.flows())
+        js_trees = JavaScriptParser().parse_code(path)
+        for file_path, tree in js_trees.items():
+            visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx)
+            visitor.visit(tree)
+            self.report.add_flows(visitor.flows())
             
         return self.report
