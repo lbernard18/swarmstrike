@@ -1,4 +1,4 @@
-import os
+import os as asdf
 
 def run_cmd(cmd):
-    os.system(cmd)       # sink: cmdi
+    asdf.system(cmd)       # sink: cmdi
