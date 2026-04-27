@@ -12,7 +12,7 @@ dependencies = [
     "pyyaml",
     "loguru",
     "networkx",
-    "tree-sitter"
+    "tree-sitter",
     "esprima>=4.0.1"
 ]
 
