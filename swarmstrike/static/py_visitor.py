@@ -12,6 +12,7 @@ class PythonVisitor(ast.NodeVisitor):
         self.ctx = ctx
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
+        self.import_aliases: dict[str, str] = {}
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -229,6 +230,19 @@ class PythonVisitor(ast.NodeVisitor):
         # The subscript is tainted if the base object is tainted
         tainted_value = self.visit(node.value)
         return tainted_value
+    
+    # Do imports as well
+    def visit_Import(self, node: ast.Import):
+        for alias in node.names:
+            if alias.asname:
+                self.import_aliases[alias.asname] = alias.name
+
+    def visit_ImportFrom(self, node: ast.ImportFrom):
+        module = node.module or ""
+        for alias in node.names:
+            if alias.asname:
+                canonical = f"{module}.{alias.name}" if module else alias.name
+                self.import_aliases[alias.asname] = canonical
        
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
@@ -254,7 +268,7 @@ class PythonVisitor(ast.NodeVisitor):
 
     def resolve_name(self, node):
         if isinstance(node, ast.Name):
-            return node.id
+            return self.import_aliases.get(node.id, node.id)
         
         if isinstance(node, ast.Attribute):
             # Attributes
