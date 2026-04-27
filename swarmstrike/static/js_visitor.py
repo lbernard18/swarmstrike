@@ -1,0 +1,283 @@
+# Converts a AST into sources and sinks
+from ..models.sources import JS_SOURCES
+from ..models.sinks import JS_SINKS
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
+from pathlib import Path
+from .globalctx import GlobalTaintContext 
+
+class JavascriptVisitor():
+    def __init__(self, filename: Path, ctx: GlobalTaintContext):
+        self.filename = filename
+        self.ctx = ctx
+        self.taint_flows: list[TaintFlow] = []
+        self.tainted: dict[str, ASTNode] = {}
+
+    def end_clean(self):
+        self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
+
+    def report(self, clean=True):
+        if clean:
+            self.end_clean()
+        print("--------------------- REPORT ---------------------")
+        if not self.taint_flows:
+            print("No complete taint flows found")
+        for tf in self.taint_flows:
+            print(tf.summary())
+        print("--------------------------------------------------")
+
+    def visit(self, node):
+        if node is None:
+            return None
+
+        if isinstance(node, list):
+            for item in node:
+                self.visit(item)
+            return None
+
+        if not hasattr(node, 'type'):
+            return None
+
+        method_name = f'visit_{node.type}'
+        visitor_needed = getattr(self, method_name, self.trivial_visit)
+        return visitor_needed(node)
+
+    # For not supported node types
+    def trivial_visit(self, node):
+        for key, value in vars(node).items():
+            if isinstance(value, list):
+                for item in value:
+                    if hasattr(item, 'type'):
+                        self.visit(item)
+            elif hasattr(value, 'type'):
+                self.visit(value)
+        return None
+
+    def get_line_nb(self, node):
+        if hasattr(node, 'loc') and node.loc is not None:
+            return node.loc.start.line
+        return 0
+
+    # ~ visit_Name
+    def visit_Identifier(self, node):
+        local = self.tainted.get(node.name)
+        if local:
+            return local
+        global_nodes = self.ctx.globals.get(node.name)
+        if global_nodes:
+            return global_nodes[-1]
+        return None
+
+    # ~ visit_Assign (see also visit_AssignmentExpression) -> 'var x = y' or 'let x = y'
+    def visit_VariableDeclarator(self, node):
+        # need to also do function shenanigans
+        target_name = self.resolve_name(node.id)
+        if target_name and node.init and hasattr(node.init, 'type') and \
+        node.init.type in ('FunctionExpression', 'ArrowFunctionExpression'):
+            param_names = [self.resolve_name(p) for p in node.init.params if self.resolve_name(p)]
+            self.ctx.function_params[target_name] = param_names
+
+        tainted_node = self.visit(node.init)
+
+        if not target_name:
+            return None
+
+        if tainted_node:
+            target_node = Generic(
+                name=target_name,
+                file=self.filename,
+                lineNum=self.get_line_nb(node),
+                language="javascript",
+                raw=node
+            )
+            self.tainted[target_name] = target_node
+            self.ctx.add_global(target_name, target_node)
+            self.propagate_flow(tainted_node, target_node)
+        else:
+            self.tainted.pop(target_name, None)
+
+        return None
+
+    # ~ visit_Assign (see also visit_VariableDeclarator) -> 'x = y'
+    def visit_AssignmentExpression(self, node):
+        tainted_node = self.visit(node.right)
+        target_name = self.resolve_name(node.left)
+
+        if not target_name:
+            return None
+
+        if tainted_node:
+            target_node = Generic(
+                name=target_name,
+                file=self.filename,
+                lineNum=self.get_line_nb(node),
+                language="javascript",
+                raw=node
+            )
+            self.tainted[target_name] = target_node
+            self.ctx.add_global(target_name, target_node)
+            self.propagate_flow(tainted_node, target_node)
+        else:
+            self.tainted.pop(target_name, None)
+
+        return None
+
+    # ~ visit_Call
+    def visit_CallExpression(self, node):
+        func_name = self.resolve_name(node.callee)
+        if func_name:
+            if func_name in JS_SOURCES:
+                source = Source(
+                    name=func_name,
+                    file=self.filename,
+                    lineNum=self.get_line_nb(node),
+                    language="javascript",
+                    raw=node
+                )
+                tf = TaintFlow(
+                    source=source,
+                    sink=None,
+                    path=[source],
+                    sanitized=False
+                )
+                self.ctx.register_flow(tf)
+                return source
+
+        for i, arg in enumerate(node.arguments):
+            tainted_origin = self.visit(arg)
+            if tainted_origin:
+                result_node = None
+
+                if func_name and func_name in JS_SINKS:
+                    vuln = JS_SINKS[func_name]
+                    result_node = Sink(
+                        name=func_name,
+                        file=self.filename,
+                        lineNum=self.get_line_nb(node),
+                        language="javascript",
+                        raw=node,
+                        vuln_class=vuln
+                    )
+                else:
+                    result_node = Generic(
+                        name=func_name or "AnonymousCall",
+                        file=self.filename,
+                        lineNum=self.get_line_nb(node),
+                        language="javascript",
+                        raw=node
+                    )
+
+                if func_name and func_name in self.ctx.function_params:
+                    param_names = self.ctx.function_params[func_name]
+                    if i < len(param_names):
+                        # Store result_node (current tail) not tainted_origin
+                        self.ctx.add_global(param_names[i], result_node)
+
+                self.propagate_flow(tainted_origin, result_node)
+
+                if func_name and func_name in self.ctx.function_returns:
+                    return self.ctx.function_returns[func_name]
+                return result_node
+
+        if func_name and func_name in self.ctx.function_returns:
+            return self.ctx.function_returns[func_name]
+
+        return None
+
+    # ~ visit_Attribute
+    def visit_MemberExpression(self, node):
+        attribute_name = self.resolve_name(node)
+
+        if attribute_name in JS_SOURCES:
+            source = Source(
+                name=attribute_name,
+                file=self.filename,
+                lineNum=self.get_line_nb(node),
+                language="javascript",
+                raw=node
+            )
+
+            tf = TaintFlow(
+                source=source,
+                sink=None,
+                path=[source],
+                sanitized=False
+            )
+            self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
+            return source
+
+        return self.visit(node.object)
+
+    # ~ visit_BinOp
+    def visit_BinaryExpression(self, node):
+        left_tainted = self.visit(node.left)
+        right_tainted = self.visit(node.right)
+
+        if not left_tainted and not right_tainted:
+            return None
+
+        binop_name = self.resolve_name(node)
+
+        op_node = Generic(
+            name=binop_name or "BinaryOp",
+            file=self.filename,
+            lineNum=self.get_line_nb(node),
+            language="javascript",
+            raw=node
+        )
+
+        if left_tainted:
+            self.propagate_flow(left_tainted, op_node)
+        if right_tainted:
+            self.propagate_flow(right_tainted, op_node)
+
+        return op_node
+    
+    def visit_FunctionExpression(self, node):
+        self.trivial_visit(node)
+        return None
+
+    def visit_ArrowFunctionExpression(self, node):
+        self.trivial_visit(node)
+        return None
+    
+    def visit_FunctionDeclaration(self, node):
+        func_name = self.resolve_name(node.id)
+        if func_name:
+            param_names = [self.resolve_name(p) for p in node.params if self.resolve_name(p)]
+            self.ctx.function_params[func_name] = param_names
+        self.trivial_visit(node)
+        return None
+
+    def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
+        new_flows = []
+        for f in self.ctx.flows:
+            if f.path[-1] == from_tainted and (not isinstance(f.path[-1], Sink)):
+                new_path = list(f.path)
+                new_path.append(to)
+                new_sink = to if isinstance(to, Sink) else f.sink
+                new_tf = TaintFlow(
+                    source=f.source,
+                    sink=new_sink,
+                    path=new_path,
+                    sanitized=f.sanitized
+                )
+                new_flows.append(new_tf)
+        self.ctx.flows.extend(new_flows)
+
+    def resolve_name(self, node):
+        if not hasattr(node, 'type'):
+            return None
+
+        if node.type == 'Identifier':
+            return node.name
+        elif node.type == 'MemberExpression':
+            obj_name = self.resolve_name(node.object)
+            prop_name = self.resolve_name(node.property) if not node.computed else "*"
+            return f"{obj_name}.{prop_name}" if obj_name else prop_name
+        elif node.type == 'BinaryExpression':
+            return node.operator
+        return None
+    
+    def flows(self) -> list[TaintFlow]:
+        return [f for f in self.ctx.flows if f.is_complete()]

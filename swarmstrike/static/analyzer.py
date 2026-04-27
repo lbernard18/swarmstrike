@@ -7,7 +7,12 @@ from ..models.ast_model import TaintFlow
 from ..models.findings import Report, Severity
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 from .visitors import PythonVisitor, JavascriptVisitor
+=======
+from .py_visitor import PythonVisitor
+from .js_visitor import JavascriptVisitor
+>>>>>>> 45242cd (I *love* when a merge wipes out some work i did)
 from .globalctx import GlobalTaintContext
 =======
 from .visitor import TaintVisitor
@@ -66,14 +71,21 @@ class Analyzer:
 
         # Pass 2: re-visit with full global context populated
         for file_path, tree in py_trees.items():
-            visitor = PythonVisitor(filename=file_path, ctx=self.pyctx)
+            visitor = self.visitors[file_path]
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
         js_trees = JavaScriptParser().parse_code(path)
+        js_visitors = {}
+
         for file_path, tree in js_trees.items():
             visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx)
             visitor.visit(tree)
+            js_visitors[file_path] = visitor
+
+        for file_path, tree in js_trees.items():
+            visitor = js_visitors[file_path]
+            visitor.visit(tree)
             self.report.add_flows(visitor.flows())
-            
+
         return self.report
