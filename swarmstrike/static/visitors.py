@@ -32,7 +32,6 @@ class PythonVisitor(ast.NodeVisitor):
 
                 target_node = Generic(
                     name=target_name, 
-                    nodeType=NodeType.GENERIC, 
                     file=self.filename, 
                     lineNum=node.lineno, 
                     language="python",
@@ -60,7 +59,6 @@ class PythonVisitor(ast.NodeVisitor):
         if func_name in PYTHON_SOURCES:
             source = Source(
                 name=func_name, 
-                nodeType=NodeType.SOURCE, 
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
@@ -83,7 +81,6 @@ class PythonVisitor(ast.NodeVisitor):
                 if func_name in PYTHON_SINKS:
                     result_node = Sink(
                         name=func_name,
-                        nodeType=NodeType.SINK,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -93,7 +90,6 @@ class PythonVisitor(ast.NodeVisitor):
                 else:
                     result_node = Generic(
                         name=func_name,
-                        nodeType=NodeType.GENERIC,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
@@ -123,7 +119,6 @@ class PythonVisitor(ast.NodeVisitor):
         if name and name in PYTHON_SOURCES:
             source = Source(
                 name=name,
-                nodeType=NodeType.SOURCE,
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
@@ -144,7 +139,6 @@ class PythonVisitor(ast.NodeVisitor):
 
         op_node = Generic(
             name=self.resolve_name(node) or "BinOp",
-            nodeType=NodeType.GENERIC,
             file=self.filename,
             lineNum=node.lineno,
             language="python",
