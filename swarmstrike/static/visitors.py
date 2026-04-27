@@ -79,6 +79,7 @@ class JavascriptVisitor():
                 raw=node
             )
             self.tainted[target_name] = target_node
+            self.ctx.add_global(target_name, target_node)
             self.propagate_flow(tainted_node, target_node)
         else:
             self.tainted.pop(target_name, None)
@@ -102,6 +103,7 @@ class JavascriptVisitor():
                 raw=node
             )
             self.tainted[target_name] = target_node
+            self.ctx.add_global(target_name, target_node)
             self.propagate_flow(tainted_node, target_node)
         else:
             self.tainted.pop(target_name, None)
@@ -112,7 +114,7 @@ class JavascriptVisitor():
     def visit_CallExpression(self, node):
         func_name = self.resolve_name(node.callee)
         if func_name:
-            print(f"Scanning function '{func_name}'")
+            # print(f"Scanning function '{func_name}'")
 
             if func_name in JS_SOURCES:
                 source = Source(
@@ -129,16 +131,18 @@ class JavascriptVisitor():
                     sanitized=False
                 )
                 self.taint_flows.append(tf)
+                self.ctx.register_flow(tf)
                 return source
 
-        for arg in node.arguments:
+        # Basically just do the same thing as in visit call in python
+        for i, arg in enumerate(node.arguments):
             arg_name = self.resolve_name(arg)
-            if arg_name:
-                print(f"Argument : {arg_name}")
+            # if arg_name:
+            #     print(f"Argument : {arg_name}")
 
             tainted_origin = self.visit(arg)
             if tainted_origin:
-                print("Tainted")
+                # print("Tainted")
                 result_node = None
 
                 # Check if hits problematic sink
@@ -160,8 +164,21 @@ class JavascriptVisitor():
                         language="javascript",
                         raw=node
                     )
+
+                # Add to global context
+                if func_name and func_name in self.ctx.function_params:
+                    param_names = self.ctx.function_params[func_name]
+                    if i < len(param_names):
+                        self.ctx.add_global(param_names[i], tainted_origin)
+
                 self.propagate_flow(tainted_origin, result_node)
+
+                if func_name and func_name in self.ctx.function_returns:
+                    return self.ctx.function_returns[func_name]
                 return result_node
+
+        if func_name and func_name in self.ctx.function_returns:
+            return self.ctx.function_returns[func_name]
 
         return None
 
@@ -185,6 +202,7 @@ class JavascriptVisitor():
                 sanitized=False
             )
             self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
             return source
 
         return self.visit(node.object)
@@ -246,6 +264,9 @@ class JavascriptVisitor():
         elif node.type == 'BinaryExpression':
             return node.operator
         return None
+    
+    def flows(self) -> list[TaintFlow]:
+        return [f for f in self.taint_flows if f.is_complete()]
 
 class PythonVisitor(ast.NodeVisitor):
     def __init__(self, filename: Path, ctx: GlobalTaintContext):
