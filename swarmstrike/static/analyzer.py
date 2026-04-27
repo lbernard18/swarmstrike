@@ -1,10 +1,6 @@
-import ast
-from pathlib import Path
-
 from .python_parser import PythonParser
 from .js_parser import JavaScriptParser
-from ..models.ast_model import TaintFlow
-from ..models.findings import Report, Severity
+from ..models.findings import Report
 from .py_visitor import PythonVisitor
 from .js_visitor import JavascriptVisitor
 from .globalctx import GlobalTaintContext
@@ -29,24 +25,21 @@ class Analyzer:
         for file_path, tree in py_trees.items():
             visitor = PythonVisitor(filename=file_path, ctx=self.pyctx)
             visitor.visit(tree)
-            self.visitors[file_path] = visitor
 
         # Pass 2: re-visit with full global context populated
         for file_path, tree in py_trees.items():
-            visitor = self.visitors[file_path]
+            visitor = PythonVisitor(filename=file_path, ctx=self.pyctx)
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
+        # Electric boogaloo
         js_trees = JavaScriptParser().parse_code(path)
-        js_visitors = {}
-
         for file_path, tree in js_trees.items():
             visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx)
             visitor.visit(tree)
-            js_visitors[file_path] = visitor
 
         for file_path, tree in js_trees.items():
-            visitor = js_visitors[file_path]
+            visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx)
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
