@@ -1,5 +1,6 @@
 const child_process = require('child_process');
 const fs = require('fs');
+<<<<<<< HEAD
 const express = require('express');
 const path = require('path');
 const shellescape = require('shellescape');
@@ -69,3 +70,28 @@ app.get('/partial-sanitize', (req, res, db) => {
 });
 
 app.listen(3000);
+=======
+
+function handleRequest(req, res, db) {
+
+    let userInput = req.query.id;
+    eval(userInput);
+
+    let cmd = req.body.command;
+    let toExecute = cmd;
+    child_process.exec(toExecute);
+
+    let filename = req.params.file;
+    let fullPath = "/var/www/images/" + filename;
+    fs.readFile(fullPath);
+
+    let userId = req.headers.userid;
+    db.query(userId);
+
+    let safeQuery = "SELECT * FROM users WHERE role = 'admin'";
+    db.query(safeQuery);
+
+    let unusedSecret = process.env.API_KEY;
+    let copyOfSecret = unusedSecret;
+}
+>>>>>>> 1829061 (I *love* when a merge wipes out some work i did)
