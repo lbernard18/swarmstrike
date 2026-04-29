@@ -42,6 +42,8 @@ def main(target, config_path, show_effective_config):
 
     target_path = Path(effective_config["target_path"])
 
+    print("Input validated. Config is ready for static analysis.")
+
     if show_effective_config:
         print("Printing config below:")
         print(json.dumps(effective_config, indent=2))
@@ -49,7 +51,6 @@ def main(target, config_path, show_effective_config):
 
     # Run flow, return all potential sinks
     print(f"Testing with target: {target_path}")
-    print("Input validated. Config is ready for static analysis.")
 
     analyzer = Analyzer(effective_config)
     report = analyzer.analyze(target_path)

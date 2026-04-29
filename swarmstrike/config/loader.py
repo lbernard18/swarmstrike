@@ -20,12 +20,12 @@ class ConfigError(Exception):
 # Keep this small for now, it can grow as the project grows. 
 DEFAULT_CONFIG: dict[str, Any] = {
     "sources": {
-        "python": [],
-        "javascript": []
+        "python": PYTHON_SOURCES,
+        "javascript": JS_SOURCES
     },
     "sinks": {
-        "python": [],
-        "javascript": []
+        "python": PYTHON_SINKS,
+        "javascript": JS_SINKS
     },
     "flow_detection_rules": [],
     "dynamic_testing": {
@@ -122,12 +122,6 @@ def build_effective_config(
     effective_config["config_path"] = (
         str(_resolve_local_path(config_path)) if config_path else None
     )
-
-    # haha funny hardcoding
-    effective_config["sources"]["javascript"] = JS_SOURCES
-    effective_config["sources"]["python"] = PYTHON_SOURCES
-    effective_config["sinks"]["javascript"] = JS_SINKS
-    effective_config["sinks"]["python"] = PYTHON_SINKS
 
     return effective_config
 
