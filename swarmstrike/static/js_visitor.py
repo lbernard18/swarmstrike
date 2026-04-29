@@ -6,13 +6,15 @@ from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
 class JavascriptVisitor():
-    def __init__(self, filename: Path, ctx: GlobalTaintContext):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext, jssources = JS_SOURCES, jssinks = JS_SINKS):
         self.filename = filename
         self.ctx = ctx
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
         self.import_aliases: dict[str, str] = {}  # local name -> canonical name
         self._current_function: str | None = None  # for visit_ReturnStatement
+        self.sources = jssources
+        self.sinks = jssinks
 
     def end_clean(self):
         self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
@@ -151,7 +153,7 @@ class JavascriptVisitor():
             if parts[0].startswith('.') or '/' in parts[0]:
                 func_name_normalized = parts[-1]
 
-            if func_name in JS_SOURCES:
+            if func_name in self.sources:
                 source = Source(
                     name=func_name,
                     file=self.filename,
@@ -173,8 +175,8 @@ class JavascriptVisitor():
             if tainted_origin:
                 result_node = None
 
-                if func_name and func_name in JS_SINKS:
-                    vuln = JS_SINKS[func_name]
+                if func_name and func_name in self.sinks:
+                    vuln = self.sinks[func_name]
                     result_node = Sink(
                         name=func_name,
                         file=self.filename,
@@ -217,7 +219,7 @@ class JavascriptVisitor():
     def visit_MemberExpression(self, node):
         attribute_name = self.resolve_name(node)
 
-        if attribute_name and attribute_name in JS_SOURCES:
+        if attribute_name and attribute_name in self.sources:
             source = Source(
                 name=attribute_name,
                 file=self.filename,
@@ -241,7 +243,7 @@ class JavascriptVisitor():
             parts = attribute_name.split(".")
             for i in range(len(parts) - 1, 0, -1):
                 prefix = ".".join(parts[:i])
-                if prefix in JS_SOURCES:
+                if prefix in self.sources:
                     source = Source(
                         name=prefix,
                         file=self.filename,

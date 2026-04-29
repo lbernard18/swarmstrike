@@ -7,12 +7,14 @@ from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
 class PythonVisitor(ast.NodeVisitor):
-    def __init__(self, filename: Path, ctx: GlobalTaintContext):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext, pysources=PYTHON_SOURCES, pysinks=PYTHON_SINKS):
         self.filename = filename
         self.ctx = ctx
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
         self.import_aliases: dict[str, str] = {}
+        self.sources = pysources
+        self.sinks = pysinks
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -51,7 +53,7 @@ class PythonVisitor(ast.NodeVisitor):
         func_name = self.resolve_name(node.func)
 
         # First, we check if the function isn't an untrusted source
-        if func_name in PYTHON_SOURCES:
+        if func_name in self.sources:
             source = Source(
                 name=func_name, 
                 file=self.filename,
@@ -73,14 +75,14 @@ class PythonVisitor(ast.NodeVisitor):
         for i, arg in enumerate(node.args):
             tainted_origin = self.visit(arg)
             if tainted_origin:
-                if func_name in PYTHON_SINKS:
+                if func_name in self.sinks:
                     result_node = Sink(
                         name=func_name,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
                         raw=node,
-                        vuln_class=PYTHON_SINKS[func_name]
+                        vuln_class=self.sinks[func_name]
                     )
                 else:
                     result_node = Generic(
@@ -111,7 +113,7 @@ class PythonVisitor(ast.NodeVisitor):
     # Visit attribute
     def visit_Attribute(self, node: ast.Attribute):
         name = self.resolve_name(node)
-        if name and name in PYTHON_SOURCES:
+        if name and name in self.sources:
             source = Source(
                 name=name,
                 file=self.filename,

@@ -9,6 +9,9 @@ from typing import Any
 
 import yaml
 
+from ..models.sources import PYTHON_SOURCES, JS_SOURCES
+from ..models.sinks import PYTHON_SINKS, JS_SINKS
+
 class ConfigError(Exception):
     """Raised when the CLI/config input is invalid."""
     pass
@@ -16,11 +19,15 @@ class ConfigError(Exception):
 # Default config used when the user does not provide overrides.
 # Keep this small for now, it can grow as the project grows. 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "rules": {
-        "sources": [],
-        "sinks": [],
-        "flow_detection_rules": [],
-    }, 
+    "sources": {
+        "python": [],
+        "javascript": []
+    },
+    "sinks": {
+        "python": [],
+        "javascript": []
+    },
+    "flow_detection_rules": [],
     "dynamic_testing": {
         "enabled": True,
     },
@@ -115,6 +122,12 @@ def build_effective_config(
     effective_config["config_path"] = (
         str(_resolve_local_path(config_path)) if config_path else None
     )
+
+    # haha funny hardcoding
+    effective_config["sources"]["javascript"] = JS_SOURCES
+    effective_config["sources"]["python"] = PYTHON_SOURCES
+    effective_config["sinks"]["javascript"] = JS_SINKS
+    effective_config["sinks"]["python"] = PYTHON_SINKS
 
     return effective_config
 
