@@ -50,13 +50,10 @@ def main(target, config_path, show_effective_config):
 
     # Run flow, return all potential sinks
     print("Input validated. Config is ready for static analysis.")
-    return
 
-    """
     analyzer = Analyzer()
     report = analyzer.analyze(target_path)
     print(report)
-    """
 
     # Sanity check if dynamic testing is possible
 
