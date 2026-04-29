@@ -273,7 +273,6 @@ class PythonVisitor(ast.NodeVisitor):
                         (isinstance(to, Sanitizer) 
                          and f.source.name in self.sanitizers[to.name])
 
-
                     new_tf = TaintFlow(
                         source=f.source,
                         sink=new_sink,
