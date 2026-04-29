@@ -11,6 +11,7 @@ import yaml
 
 from ..models.sources import PYTHON_SOURCES, JS_SOURCES
 from ..models.sinks import PYTHON_SINKS, JS_SINKS
+from ..models.sanitizers import PYTHON_SANITIZERS, JS_SANITIZERS
 
 class ConfigError(Exception):
     """Raised when the CLI/config input is invalid."""
@@ -26,6 +27,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "sinks": {
         "python": PYTHON_SINKS,
         "javascript": JS_SINKS
+    },
+    "sanitizers": {
+        "python": PYTHON_SANITIZERS,
+        "javascript": JS_SANITIZERS
     },
     "flow_detection_rules": [],
     "dynamic_testing": {

@@ -2,19 +2,21 @@
 import ast
 from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
-from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
+from ..models.sanitizers import PYTHON_SANITIZERS
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode, Sanitizer
 from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
 class PythonVisitor(ast.NodeVisitor):
-    def __init__(self, filename: Path, ctx: GlobalTaintContext, pysources=PYTHON_SOURCES, pysinks=PYTHON_SINKS):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext, sources=PYTHON_SOURCES, sinks=PYTHON_SINKS, sanitizers=PYTHON_SANITIZERS):
         self.filename = filename
         self.ctx = ctx
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
         self.import_aliases: dict[str, str] = {}
-        self.sources = pysources
-        self.sinks = pysinks
+        self.sources = sources
+        self.sinks = sinks
+        self.sanitizers = sanitizers
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -83,6 +85,14 @@ class PythonVisitor(ast.NodeVisitor):
                         language="python",
                         raw=node,
                         vuln_class=self.sinks[func_name]
+                    )
+                elif func_name in self.sanitizers:
+                    result_node = Sanitizer(
+                        name=func_name,
+                        file=self.filename,
+                        lineNum=node.lineno,
+                        language="python",
+                        raw=node
                     )
                 else:
                     result_node = Generic(
@@ -258,11 +268,17 @@ class PythonVisitor(ast.NodeVisitor):
 
                     new_sink = to if isinstance(to, Sink) else f.sink
 
+                    # Sanitizer time :D
+                    sanitized = f.sanitized | \
+                        (isinstance(to, Sanitizer) 
+                         and f.source.name in self.sanitizers[to.name])
+
+
                     new_tf = TaintFlow(
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
-                        sanitized=f.sanitized
+                        sanitized=sanitized
                     )
                     new_flows.append(new_tf)
         # Append all the new taint flows

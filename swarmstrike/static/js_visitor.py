@@ -1,20 +1,22 @@
 # Converts a AST into sources and sinks
 from ..models.sources import JS_SOURCES
 from ..models.sinks import JS_SINKS
-from ..models.ast_model import TaintFlow, Source, Sink, Generic, NodeType, ASTNode
+from ..models.sanitizers import JS_SANITIZERS
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
 from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
 class JavascriptVisitor():
-    def __init__(self, filename: Path, ctx: GlobalTaintContext, jssources = JS_SOURCES, jssinks = JS_SINKS):
+    def __init__(self, filename: Path, ctx: GlobalTaintContext, sources = JS_SOURCES, sinks = JS_SINKS, sanitizers = JS_SANITIZERS):
         self.filename = filename
         self.ctx = ctx
         self.taint_flows: list[TaintFlow] = []
         self.tainted: dict[str, ASTNode] = {}
         self.import_aliases: dict[str, str] = {}  # local name -> canonical name
         self._current_function: str | None = None  # for visit_ReturnStatement
-        self.sources = jssources
-        self.sinks = jssinks
+        self.sources = sources
+        self.sinks = sinks
+        self.sanitizers = sanitizers
 
     def end_clean(self):
         self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))

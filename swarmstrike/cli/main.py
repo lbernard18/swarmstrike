@@ -50,8 +50,6 @@ def main(target, config_path, show_effective_config):
         return
 
     # Run flow, return all potential sinks
-    print(f"Testing with target: {target_path}")
-
     analyzer = Analyzer(effective_config)
     report = analyzer.analyze(target_path)
     print(report)

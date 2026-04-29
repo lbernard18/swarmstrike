@@ -25,15 +25,17 @@ class Analyzer:
         # Pass 1: register all function definitions across files
         for file_path, tree in py_trees.items():
             visitor = PythonVisitor(filename=file_path, ctx=self.pyctx, 
-                                        pysources=self.config["sources"]["python"],
-                                        pysinks=self.config["sinks"]["python"])
+                                        sources=self.config["sources"]["python"],
+                                        sinks=self.config["sinks"]["python"],
+                                        sanitizers=self.config["sanitizers"]["python"])
             visitor.visit(tree)
 
         # Pass 2: re-visit with full global context populated
         for file_path, tree in py_trees.items():
             visitor = PythonVisitor(filename=file_path, ctx=self.pyctx, 
-                                        pysources=self.config["sources"]["python"],
-                                        pysinks=self.config["sinks"]["python"])
+                                        sources=self.config["sources"]["python"],
+                                        sinks=self.config["sinks"]["python"],
+                                        sanitizers=self.config["sanitizers"]["python"])
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
@@ -41,14 +43,16 @@ class Analyzer:
         js_trees = JavaScriptParser().parse_code(path)
         for file_path, tree in js_trees.items():
             visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx, 
-                                        pysources=self.config["sources"]["javascript"],
-                                        pysinks=self.config["sinks"]["javascript"])
+                                        sources=self.config["sources"]["javascript"],
+                                        sinks=self.config["sinks"]["javascript"],
+                                        sanitizers=self.config["sanitizers"]["javascript"])
             visitor.visit(tree)
 
         for file_path, tree in js_trees.items():
             visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx, 
-                                        pysources=self.config["sources"]["javascript"],
-                                        pysinks=self.config["sinks"]["javascript"])
+                                        sources=self.config["sources"]["javascript"],
+                                        sinks=self.config["sinks"]["javascript"],
+                                        sanitizers=self.config["sanitizers"]["javascript"])
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
