@@ -1,0 +1,9 @@
+sinks:
+  python:
+    yomama: test
+
+sanitizers:
+  python:
+    satan:
+      - input
+      - request.headers

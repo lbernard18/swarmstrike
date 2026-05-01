@@ -81,7 +81,7 @@ class Report:
     def by_severity(self):
         return sorted(
             [f for f in self.findings if f.severity.value >= Severity.INFO.value],
-            key=lambda f: (f.severity.value, f.vuln_class), # tiebreak on name
+            key=lambda f: (f.severity.value, not f.flow.sanitized, f.vuln_class), # tiebreak on name, if its sanitized
             reverse=True,
         )
     
@@ -96,7 +96,10 @@ class Report:
 
         lines = []
         for f in self.by_severity():
-            lines.append(f"vuln of {f.severity.name} level {f.vuln_class}")
+            if f.flow.sanitized:
+                lines.append(f"vuln of {f.severity.name} level | {f.vuln_class} | (Sanitized)")
+            else:
+                lines.append(f"vuln of {f.severity.name} level | {f.vuln_class}")
             lines.append(f"    source: {rel(f.source_file)}:{f.source_line}")
             for node in f.flow.path[1:-1]:
                 lines.append(f"            {rel(node.file)}:{node.lineNum} ({node.name})")
