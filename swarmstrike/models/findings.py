@@ -54,17 +54,8 @@ class Report:
             # Return if not dne
             return
         
-        # Really shitty implementaiton but we deduplicate if weve found the same flow already
-        for existing in self.findings:
-            if (existing.flow.source.file == flow.source.file and
-                existing.flow.source.lineNum == flow.source.lineNum and
-                existing.flow.sink.file == flow.sink.file and
-                existing.flow.sink.lineNum == flow.sink.lineNum and
-                len(existing.flow.path) == len(flow.path) and
-                all(a.file == b.file and a.lineNum == b.lineNum 
-                    for a, b in zip(existing.flow.path, flow.path))):
-                # The worlds shittiest if statement, dont judge me - Jono
-                return
+        if flow in [f.flow for f in self.findings]:
+            return
 
         # Add severity
         severity = self.VULN_SEVERITY.get(flow.sink.vuln_class, Severity.INFO)
@@ -100,7 +91,13 @@ class Report:
                 lines.append(f"vuln of {f.severity.name} level | {f.vuln_class} | (Sanitized)")
             else:
                 lines.append(f"vuln of {f.severity.name} level | {f.vuln_class}")
-            lines.append(f"    source: {rel(f.source_file)}:{f.source_line}")
+
+            if f.flow.endpoint:
+                lines.append(f"    source: {rel(f.source_file)}:{f.source_line} | Endpoint: {f.flow.endpoint}")
+            else:
+                lines.append(f"    source: {rel(f.source_file)}:{f.source_line} | No endpoint found")
+
+            
             for node in f.flow.path[1:-1]:
                 lines.append(f"            {rel(node.file)}:{node.lineNum} ({node.name})")
             lines.append(f"    sink:   {rel(f.sink_file)}:{f.sink_line}")

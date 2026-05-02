@@ -2,7 +2,7 @@
 from ..models.sources import JS_SOURCES
 from ..models.sinks import JS_SINKS
 from ..models.sanitizers import JS_SANITIZERS
-from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode
+from ..models.ast_model import TaintFlow, Source, Sink, Generic, ASTNode, Sanitizer
 from pathlib import Path
 from .globalctx import GlobalTaintContext 
 
@@ -17,6 +17,38 @@ class JavascriptVisitor():
         self.sources = sources
         self.sinks = sinks
         self.sanitizers = sanitizers
+
+        # Same as pyvisitor
+        self.current_endpoint: str | None = None
+
+    def get_route_helper(self, node):
+        # Hardcode these, realistically only use get and post
+        
+        if node.type != 'CallExpression':
+            # Just to make sure, i think we only pass callexpression anyways
+            return None
+        
+        callee = node.callee
+        if not (hasattr(callee, 'type') and callee.type == 'MemberExpression'):
+            return None
+        
+        method = self.resolve_name(callee.property)
+        if method not in {"get", "post", "put", "delete"}:
+            # TODO: Do we need any more of these?
+            return None
+
+        # First arg must be a string literal path
+        if not node.arguments or not hasattr(node.arguments[0], 'value'):
+            return None
+        route = node.arguments[0].value
+        if not isinstance(route, str):
+            return None
+
+        # how are things being handled (arrow, fn expr, identifier)
+        handler = node.arguments[-1]
+        handler_name = self.resolve_name(handler)  # None if anonymous
+
+        return route, handler_name
 
     def end_clean(self):
         self.taint_flows = list(filter(lambda tf: tf.sink is not None, self.taint_flows))
@@ -147,6 +179,23 @@ class JavascriptVisitor():
 
     # ~ visit_Call
     def visit_CallExpression(self, node):
+        route_tuple = self.get_route_helper(node)
+        if route_tuple:
+            route, handler_name = route_tuple
+            handler = node.arguments[-1]
+
+            # Named function reference: app.get("/path", myHandler)
+            if handler_name and handler_name in self.ctx.endpoint_registry:
+                self.ctx.endpoint_registry[handler_name] = route
+
+            # Inline handler: app.get("/path", (req, res) => { ... })
+            elif hasattr(handler, 'type') and handler.type in ('FunctionExpression', 'ArrowFunctionExpression'):
+                prev_endpoint = self.current_endpoint
+                self.current_endpoint = route
+                self.trivial_visit(handler)  # traverse the inline body
+                self.current_endpoint = prev_endpoint
+                return None  # already visited, don't continue
+
         func_name = self.resolve_name(node.callee)
         func_name_normalized = func_name # its a surprise tool that will help us later
         if func_name:
@@ -186,6 +235,14 @@ class JavascriptVisitor():
                         language="javascript",
                         raw=node,
                         vuln_class=vuln
+                    )
+                elif func_name in self.sanitizers:
+                    result_node = Sanitizer(
+                        name=func_name,
+                        file=self.filename,
+                        lineNum=self.get_line_nb(node),
+                        language="javascript",
+                        raw=node
                     )
                 else:
                     result_node = Generic(
@@ -323,7 +380,7 @@ class JavascriptVisitor():
                         )
                     )
                     tf = TaintFlow(source=source, sink=None, path=[param_node], sanitized=False)
-                    self.ctx.flows.append(tf)
+                    self.taint_flows.append(tf)
 
             prev = self._current_function
             self._current_function = func_name
@@ -341,19 +398,20 @@ class JavascriptVisitor():
 
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
-        for f in self.ctx.flows:
+        for f in self.taint_flows:
             if f.path[-1] == from_tainted and (not isinstance(f.path[-1], Sink)):
                 new_path = list(f.path)
                 new_path.append(to)
-                new_sink = to if isinstance(to, Sink) else f.sink
+                new_sink = to if isinstance(to, Sink) else f.sink\
+            
                 new_tf = TaintFlow(
                     source=f.source,
                     sink=new_sink,
                     path=new_path,
-                    sanitized=f.sanitized
+                    endpoint=self.current_endpoint
                 )
                 new_flows.append(new_tf)
-        self.ctx.flows.extend(new_flows)
+        self.taint_flows.extend(new_flows)
 
     def resolve_name(self, node):
         if not hasattr(node, 'type'):
@@ -370,4 +428,21 @@ class JavascriptVisitor():
         return None
     
     def flows(self) -> list[TaintFlow]:
-        return [f for f in self.ctx.flows if f.is_complete()]
+        ret = []
+        for f in self.taint_flows:
+            # if not complete move on
+            if not f.is_complete():
+                continue
+            
+            # Iterate through everything
+            sanitized = False
+            for node in f.path:
+                if isinstance(node, Source):
+                    # Not sanitized
+                    sanitized = False
+                if isinstance(node, Sanitizer) and f.sink.name in self.sanitizers[node.name]:
+                    sanitized = True
+            f.sanitized = sanitized
+
+            ret.append(f)
+        return ret
