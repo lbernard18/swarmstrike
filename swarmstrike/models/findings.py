@@ -54,17 +54,8 @@ class Report:
             # Return if not dne
             return
         
-        # Really shitty implementaiton but we deduplicate if weve found the same flow already
-        for existing in self.findings:
-            if (existing.flow.source.file == flow.source.file and
-                existing.flow.source.lineNum == flow.source.lineNum and
-                existing.flow.sink.file == flow.sink.file and
-                existing.flow.sink.lineNum == flow.sink.lineNum and
-                len(existing.flow.path) == len(flow.path) and
-                all(a.file == b.file and a.lineNum == b.lineNum 
-                    for a, b in zip(existing.flow.path, flow.path))):
-                # The worlds shittiest if statement, dont judge me - Jono
-                return
+        if flow in [f.flow for f in self.findings]:
+            return
 
         # Add severity
         severity = self.VULN_SEVERITY.get(flow.sink.vuln_class, Severity.INFO)

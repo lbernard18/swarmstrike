@@ -288,16 +288,10 @@ class PythonVisitor(ast.NodeVisitor):
 
                     new_sink = to if isinstance(to, Sink) else f.sink
 
-                    # Sanitizer time :D
-                    sanitized = f.sanitized | \
-                        (isinstance(to, Sanitizer) 
-                         and f.source.name in self.sanitizers[to.name])
-
                     new_tf = TaintFlow(
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
-                        sanitized=sanitized,
                         endpoint=self.current_endpoint
                     )
                     new_flows.append(new_tf)
@@ -320,5 +314,22 @@ class PythonVisitor(ast.NodeVisitor):
 
     # Return only flows that have reached a sink    
     def flows(self) -> list[TaintFlow]:
-        return [f for f in self.taint_flows if f.is_complete()]
+        ret = []
+        for f in self.taint_flows:
+            # if not complete move on
+            if not f.is_complete():
+                continue
+            
+            # Iterate through everything
+            sanitized = False
+            for node in f.path:
+                if isinstance(node, Source):
+                    # Not sanitized
+                    sanitized = False
+                if isinstance(node, Sanitizer) and f.sink.name in self.sanitizers[node.name]:
+                    sanitized = True
+            f.sanitized = sanitized
+
+            ret.append(f)
+        return ret
 

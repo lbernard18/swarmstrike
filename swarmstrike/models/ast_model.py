@@ -74,6 +74,21 @@ class TaintFlow:
     severity: Severity = Severity.INFO
     endpoint: str = "/" # the endpoint that this points to
 
+    # haha funny if statement move to __eq__ method
+    def __eq__(self, other):
+        if not isinstance(other, TaintFlow):
+            return False
+        return (
+            self.source.file == other.source.file and
+            self.source.lineNum == other.source.lineNum and
+            self.sink is not None and other.sink is not None and
+            self.sink.file == other.sink.file and
+            self.sink.lineNum == other.sink.lineNum and
+            len(self.path) == len(other.path) and
+            all(a.file == b.file and a.lineNum == b.lineNum
+                for a, b in zip(self.path, other.path))
+        )
+
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:
         return self.sink is not None
