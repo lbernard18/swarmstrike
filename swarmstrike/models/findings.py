@@ -100,7 +100,13 @@ class Report:
                 lines.append(f"vuln of {f.severity.name} level | {f.vuln_class} | (Sanitized)")
             else:
                 lines.append(f"vuln of {f.severity.name} level | {f.vuln_class}")
-            lines.append(f"    source: {rel(f.source_file)}:{f.source_line}")
+
+            if f.flow.endpoint:
+                lines.append(f"    source: {rel(f.source_file)}:{f.source_line} | Endpoint: {f.flow.endpoint}")
+            else:
+                lines.append(f"    source: {rel(f.source_file)}:{f.source_line} | No endpoint found")
+
+            
             for node in f.flow.path[1:-1]:
                 lines.append(f"            {rel(node.file)}:{node.lineNum} ({node.name})")
             lines.append(f"    sink:   {rel(f.sink_file)}:{f.sink_line}")

@@ -18,6 +18,9 @@ class PythonVisitor(ast.NodeVisitor):
         self.sinks = sinks
         self.sanitizers = sanitizers
 
+        # Hacky but i also did the same thing in 401 lmao
+        self.current_endpoint: str | None = None
+
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
 
@@ -169,6 +172,22 @@ class PythonVisitor(ast.NodeVisitor):
         param_names = [arg.arg for arg in node.args.args]
         self.ctx.function_params[node.name] = param_names
 
+        endpoint = None
+        for decorator in node.decorator_list:
+            # Matches: @something.route("/path")
+            if (
+                isinstance(decorator, ast.Call)
+                and isinstance(decorator.func, ast.Attribute)
+                and decorator.func.attr == "route"
+                and decorator.args
+                and isinstance(decorator.args[0], ast.Constant)
+            ):
+                endpoint = decorator.args[0].value  # e.g. "/test"
+        previous_endpoint = self.current_endpoint  # save for now, set it back later
+        if endpoint:
+            self.current_endpoint = endpoint
+            self.ctx.register_endpoint(node.name, endpoint)
+
         # Check each parameter as well
         for param in param_names:
             if param in self.ctx.globals:
@@ -201,6 +220,7 @@ class PythonVisitor(ast.NodeVisitor):
                     self.tainted[param] = param_node
  
         self.generic_visit(node)
+        self.current_endpoint = previous_endpoint
 
     def visit_Expr(self, node: ast.Expr):
         return self.visit(node.value)
@@ -277,7 +297,8 @@ class PythonVisitor(ast.NodeVisitor):
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
-                        sanitized=sanitized
+                        sanitized=sanitized,
+                        endpoint=self.current_endpoint
                     )
                     new_flows.append(new_tf)
         # Append all the new taint flows

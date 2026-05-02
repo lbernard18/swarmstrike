@@ -72,6 +72,7 @@ class TaintFlow:
     path: list[ASTNode] = field(default_factory=list)
     sanitized: bool = False
     severity: Severity = Severity.INFO
+    endpoint: str = "/" # the endpoint that this points to
 
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:
