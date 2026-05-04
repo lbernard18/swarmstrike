@@ -54,6 +54,7 @@ def main(target, config_path, dynamic, show_effective_config):
 
     # Temp for now
     if dynamic:
+        # TODO: compose file config, port config.
         start_engine(target_path)
         return
 
