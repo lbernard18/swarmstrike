@@ -24,8 +24,6 @@ def find_available_port():
     max_attempts = 100
     for _ in range(max_attempts):
         port = random.randint(10000, 60000)
-        # TODO: might be expensive for non-ctf infra, could just use incrementing port nums
-        # Or default to some port lmao
         if not any(c['port'] == port for c in active_containers.values()):
             return port
     raise Exception("Could not find available port!")
@@ -49,8 +47,28 @@ def create_newtork(network_name):
     DOCKER_CLIENT.networks.create(
         network_name,
         driver="bridge",
+        internal=True,
+        check_duplicate=True,
+        # Try to disable icc, see if that works
+        options={
+            "com.docker.network.bridge.enable_icc": "false",
+        },
+    )
+
+def create_access_network(network_name):
+    """
+    Create a networkt that allows us to access it
+    """
+    global DOCKER_CLIENT
+    DOCKER_CLIENT.networks.create(
+        network_name,
+        driver="bridge",
         internal=False,
         check_duplicate=True,
+        options={
+            "com.docker.network.bridge.enable_icc": "false",
+            "com.docker.network.bridge.enable_ip_masquerade": "false",
+        },
     )
 
 def delete_network(network_name):
@@ -98,10 +116,7 @@ def start_container(directory):
             break
 
     if compose_file:
-        # TODO: Scrap compose-file and retry something else.
         # Compose file found, we can run it
-        # TODO: This shouldnt? be vulnerable to path traversal/other shenanigans but double check later
-        # Might need to make an override file to connect our network with the docker-compose
         result = subprocess.run(
             [
                 "docker", "compose",
