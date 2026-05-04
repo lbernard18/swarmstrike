@@ -53,27 +53,9 @@ class Report:
         if not flow.is_complete():
             # Return if not dne
             return
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> a84ddd7 (lock in and finish up visitor code for python)
         
-        # Really shitty implementaiton but we deduplicate if weve found the same flow already
-        for existing in self.findings:
-            if (existing.flow.source.file == flow.source.file and
-                existing.flow.source.lineNum == flow.source.lineNum and
-                existing.flow.sink.file == flow.sink.file and
-                existing.flow.sink.lineNum == flow.sink.lineNum and
-                len(existing.flow.path) == len(flow.path) and
-                all(a.file == b.file and a.lineNum == b.lineNum 
-                    for a, b in zip(existing.flow.path, flow.path))):
-                # The worlds shittiest if statement, dont judge me - Jono
-                return
-<<<<<<< HEAD
-=======
->>>>>>> 5b060af (reporting stage 1)
-=======
->>>>>>> a84ddd7 (lock in and finish up visitor code for python)
+        if flow in [f.flow for f in self.findings]:
+            return
 
         # Add severity
         severity = self.VULN_SEVERITY.get(flow.sink.vuln_class, Severity.INFO)
@@ -90,7 +72,7 @@ class Report:
     def by_severity(self):
         return sorted(
             [f for f in self.findings if f.severity.value >= Severity.INFO.value],
-            key=lambda f: (f.severity.value, f.vuln_class), # tiebreak on name
+            key=lambda f: (f.severity.value, not f.flow.sanitized, f.vuln_class), # tiebreak on name, if its sanitized
             reverse=True,
         )
     
@@ -105,8 +87,17 @@ class Report:
 
         lines = []
         for f in self.by_severity():
-            lines.append(f"vuln of {f.severity.name} level {f.vuln_class}")
-            lines.append(f"    source: {rel(f.source_file)}:{f.source_line}")
+            if f.flow.sanitized:
+                lines.append(f"vuln of {f.severity.name} level | {f.vuln_class} | (Sanitized)")
+            else:
+                lines.append(f"vuln of {f.severity.name} level | {f.vuln_class}")
+
+            if f.flow.endpoint:
+                lines.append(f"    source: {rel(f.source_file)}:{f.source_line} | Endpoint: {f.flow.endpoint}")
+            else:
+                lines.append(f"    source: {rel(f.source_file)}:{f.source_line} | No endpoint found")
+
+            
             for node in f.flow.path[1:-1]:
                 lines.append(f"            {rel(node.file)}:{node.lineNum} ({node.name})")
             lines.append(f"    sink:   {rel(f.sink_file)}:{f.sink_line}")

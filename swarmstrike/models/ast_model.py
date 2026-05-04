@@ -72,6 +72,22 @@ class TaintFlow:
     path: list[ASTNode] = field(default_factory=list)
     sanitized: bool = False
     severity: Severity = Severity.INFO
+    endpoint: str = "/" # the endpoint that this points to
+
+    # haha funny if statement move to __eq__ method
+    def __eq__(self, other):
+        if not isinstance(other, TaintFlow):
+            return False
+        return (
+            self.source.file == other.source.file and
+            self.source.lineNum == other.source.lineNum and
+            self.sink is not None and other.sink is not None and
+            self.sink.file == other.sink.file and
+            self.sink.lineNum == other.sink.lineNum and
+            len(self.path) == len(other.path) and
+            all(a.file == b.file and a.lineNum == b.lineNum
+                for a, b in zip(self.path, other.path))
+        )
 
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:
@@ -79,13 +95,13 @@ class TaintFlow:
 
     # Flow summary
     def summary(self):
-        num_nodes = len(self.path)
-        sink_name = self.sink.vuln_class.upper() if self.sink else "OPEN"
-        flow = f"{self.severity.name} | {sink_name} | {self.sanitized}\n" 
-        flow += f"  Source : {self.source}\n"
-        flow += f"  Sink   : {self.sink}\n"
-        flow += f"  Path   : {num_nodes} nodes\n"
-        flow += f"    {self.path[0]}\n"
+        path = self.path
+        num_nodes = len(path)
+        flow = f"{self.severity.name} | {self.sink.vuln_class.upper()} | {self.sanitized}\n" \
+             + f"  Source : {self.source}\n" \
+             + f"  Sink   : {self.sink}\n" \
+             + f"  Path   : {num_nodes} nodes\n"
+        flow += f"    {path[0]}\n"
         
         for node in range(1, num_nodes - 1):
             flow += f"    {self.path[node]}\n"

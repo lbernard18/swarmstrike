@@ -1,0 +1,29 @@
+sources: # Your sources go here - all functions you consider "unsafe"
+  python: # sources for python
+    example1: input from weird people
+  javascript: # sources for js
+    example2: input from deranged people
+
+sinks: # All sinks go here - all functions that run code
+  python: # sinks for python
+    example1: explode my laptop or something
+  javascript: # sinks for javascript
+    example2: explode my server or something
+
+sanitizers: # all sanitizers go here - code that you 100% know makes your code safe
+  # IMPORTANT: you MUST map them to a source function
+  python:
+    example1:
+      - func1
+      - func2
+  javascript:
+    example2:
+      - func1
+      - func2 
+   
+flow_detection_rules: # Additional rules (should report, something else? idk)
+  config1: value1
+  config2: value2
+
+dynamic_testing: # Enabled by default
+  enabled: True
