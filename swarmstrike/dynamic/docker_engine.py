@@ -33,48 +33,6 @@ def auto_stop_container(container_id, uptime):
             # TODO: Force stop container when needed
             print(f"Error auto-stopping container {container_id}: {e}")
 
-def create_newtork(network_name):
-    """Create a (hopefully) airgapped network. Make it so only our tool can contact it"""
-    global DOCKER_CLIENT
-    DOCKER_CLIENT.networks.create(
-        network_name,
-        driver="bridge",
-        internal=True,
-        check_duplicate=True,
-        # Try to disable icc, see if that works
-        options={
-            "com.docker.network.bridge.enable_icc": "false",
-        },
-    )
-
-def create_access_network(network_name):
-    """
-    Create a networkt that allows us to access it
-    """
-    global DOCKER_CLIENT
-    DOCKER_CLIENT.networks.create(
-        network_name,
-        driver="bridge",
-        internal=False,
-        check_duplicate=True,
-        options={
-            "com.docker.network.bridge.enable_icc": "false",
-            "com.docker.network.bridge.enable_ip_masquerade": "false",
-        },
-    )
-
-def delete_network(network_name):
-    """Delete created network"""
-    global DOCKER_CLIENT
-    try:
-        net = DOCKER_CLIENT.networks.get(network_name)
-        net.remove()
-        print(f"Removed network: {network_name}")
-    except docker.errors.NotFound:
-        pass
-    except Exception as e:
-        print(f"Warning: could not remove network {network_name}: {e}")
-
 
 def start_container(directory, port, compose_file):
     """
@@ -87,9 +45,6 @@ def start_container(directory, port, compose_file):
         raise Exception("Docker client is not available")
 
     # Setup things needed
-    network_name = f"dynamic-engine-net-{port}"
-    delete_network(network_name) # Delete if exists
-    create_newtork(network_name)
     project_name = f"dynamic-tester-{port}"
 
     # Validate file:
@@ -117,7 +72,6 @@ def start_container(directory, port, compose_file):
             shell=False,
         )
         if result.returncode != 0:
-            delete_network(network_name)
             raise RuntimeError(
                 f"docker compose up failed:\nSTDOUT: {result.stdout}\nSTDERR: {result.stderr}"
             )
@@ -154,7 +108,6 @@ def start_container(directory, port, compose_file):
         except Exception as e:
             # Exception happened, print and exit
             print(f"Warning: Could not connect to Docker: {e}")
-            delete_network(network_name)
             return
    
     # print(f"Started container {container_id} on port {port}")
@@ -164,7 +117,6 @@ def start_container(directory, port, compose_file):
         'port': port,
         'container_id': container_id,
         'filepath': str(directory),
-        'network_name': network_name,
         'compose_file': str(compose_file) if compose_file else None,
         'started_at': time.time(),
         'uptime': UPTIME,
@@ -189,7 +141,6 @@ def stop_container(container_id):
         raise Exception("Docker client is not available")
     
     info = active_containers.get(container_id, {})
-    network_name = info.get('network_name')
     compose_file = info.get('compose_file')
 
     if compose_file:
@@ -222,10 +173,6 @@ def stop_container(container_id):
         except Exception as e:
             print(f"Error stopping container {container_id}: {e}")
             raise
-    
-    # Remove netwrk
-    if network_name:
-        delete_network(network_name)
 
     if container_id in active_containers:
         del active_containers[container_id]
