@@ -5,6 +5,7 @@ from pathlib import Path
 from ..static.analyzer import Analyzer
 from ..models.findings import Report
 from ..config.loader import build_effective_config, ConfigError
+from ..dynamic.docker_engine import *
 
 # The main command
 @click.command()
@@ -23,12 +24,19 @@ from ..config.loader import build_effective_config, ConfigError
     help="Optional local YAML config file",
 )
 @click.option(
+    "-d",
+    "--dynamic",
+    required=False,
+    default=False,
+    help="If we want to run the dynamic testing engine"
+)
+@click.option(
     "--show-effective-config",
     is_flag=True,
     help="Print the loaded config and exit",
 )
 
-def main(target, config_path, show_effective_config):
+def main(target, config_path, dynamic, show_effective_config):
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
@@ -43,6 +51,11 @@ def main(target, config_path, show_effective_config):
     target_path = Path(effective_config["target_path"])
 
     print("Input validated. Config is ready for static analysis.")
+
+    # Temp for now
+    if dynamic:
+        start_engine(target_path)
+        return
 
     if show_effective_config:
         print("Printing config below:")

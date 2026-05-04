@@ -206,6 +206,10 @@ def ws_handler(ws):
 def index():
     return render_template("index.html")
 
+@app.route("/test")
+def test():
+    return "asdf"
+
 
 if __name__ == "__main__":
     print("Be a Legend")
