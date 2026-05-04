@@ -34,6 +34,38 @@ def auto_stop_container(container_id, uptime):
             print(f"Error auto-stopping container {container_id}: {e}")
 
 
+<<<<<<< HEAD
+=======
+def create_access_network(network_name):
+    """
+    Create a networkt that allows us to access it
+    """
+    global DOCKER_CLIENT
+    DOCKER_CLIENT.networks.create(
+        network_name,
+        driver="bridge",
+        internal=False,
+        check_duplicate=True,
+        options={
+            "com.docker.network.bridge.enable_icc": "false",
+            "com.docker.network.bridge.enable_ip_masquerade": "false",
+        },
+    )
+
+def delete_network(network_name):
+    """Delete created network"""
+    global DOCKER_CLIENT
+    try:
+        net = DOCKER_CLIENT.networks.get(network_name)
+        net.remove()
+        print(f"Removed network: {network_name}")
+    except docker.errors.NotFound:
+        pass
+    except Exception as e:
+        print(f"Warning: could not remove network {network_name}: {e}")
+
+
+>>>>>>> 4c53e17 (complete 'airgapping' compose and dockerfile)
 def start_container(directory, port, compose_file):
     """
     Run a container from that filepath
@@ -45,6 +77,12 @@ def start_container(directory, port, compose_file):
         raise Exception("Docker client is not available")
 
     # Setup things needed
+<<<<<<< HEAD
+=======
+    network_name = f"dynamic-engine-net-{port}"
+    delete_network(network_name) # Delete if exists
+    create_newtork(network_name)
+>>>>>>> 4c53e17 (complete 'airgapping' compose and dockerfile)
     project_name = f"dynamic-tester-{port}"
 
     # Validate file:

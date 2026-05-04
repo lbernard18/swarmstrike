@@ -2,6 +2,7 @@ import asyncio
 import pickle
 from flask import Flask, render_template
 from flask_sock import Sock
+import requests
 
 app = Flask(__name__)
 sock = Sock(app)
@@ -208,7 +209,12 @@ def index():
 
 @app.route("/test")
 def test():
-    return "asdf"
+    response = requests.get("http://127.0.0.1:5000/icle")
+    return str(response)
+
+@app.route("/icle")
+def test2():
+    return "aaaa"
 
 
 if __name__ == "__main__":

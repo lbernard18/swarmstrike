@@ -32,6 +32,13 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     is_flag=True,
     help="Print the loaded config and exit",
 )
+@click.option(
+    "-d",
+    "--dynamic",
+    "dynamic",
+    is_flag=True,
+    help="Dynamic analysis engine",
+)
 
 # Crypto
 @click.option(
@@ -43,7 +50,7 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Generate a manifest using: -m <key_path> <company_id>",
 )
 
-def main(target, config_path, show_effective_config, manifest_args):
+def main(target, config_path, show_effective_config, manifest_args, dynamic):
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
@@ -69,6 +76,12 @@ def main(target, config_path, show_effective_config, manifest_args):
     target_path = Path(effective_config["target_path"])
 
     print("Input validated. Config is ready for static analysis.")
+
+    # Temp for now
+    if dynamic:
+        # TODO: compose file config, port config.
+        start_engine(target_path)
+        return
 
     if show_effective_config:
         print("Printing config below:")
