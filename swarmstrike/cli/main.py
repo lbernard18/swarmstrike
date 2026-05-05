@@ -4,8 +4,7 @@ import click
 from pathlib import Path
 
 from swarmstrike.static.analyzer import Analyzer
-from swarmstrike.models.findings import Report
-from swarmstrike.config.loader import build_effective_config, ConfigError
+from swarmstrike.config.loader import build_effective_config, ConfigError, load_reports
 from swarmstrike.dynamic.docker_engine import *
 from swarmstrike.frontend.frontend import *
 
