@@ -3,12 +3,9 @@ pyyaml
 loguru
 networkx
 esprima==4.0.1
-<<<<<<< HEAD
 cryptography
 pyarmor
 pyinstaller
 docker
 pyyaml
-=======
 flask
->>>>>>> 2dccf83 (add report, do other stuff)
