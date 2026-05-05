@@ -4,9 +4,9 @@ import click
 from pathlib import Path
 
 from swarmstrike.static.analyzer import Analyzer
-from swarmstrike.models.findings import Report
-from swarmstrike.config.loader import build_effective_config, ConfigError
-from swarmstrike.dynamic.docker_engine import*
+from swarmstrike.config.loader import build_effective_config, ConfigError, load_reports
+from swarmstrike.dynamic.docker_engine import start_engine
+from swarmstrike.frontend.frontend import start_frontend
 
 # # Crypto utils
 from swarmstrike.crypto.manifest_gen import create_manifest
@@ -19,7 +19,16 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     required=False, default="./",
     help='The target you are running things on (defaults to the current directory)'
 )
-
+@click.option(
+    "-l", "--load-previous", "load_results",
+    required=False, is_flag=True, 
+    help="If we want to load results from previous runs"
+)
+@click.option(
+    "-s", "--save-results", "save_results",
+    required=False, is_flag=True, 
+    help="If we want to load results from previous runs"
+)
 @click.option(
     "-c",
     "--config",
@@ -50,7 +59,9 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Generate a manifest using: -m <key_path> <company_id>",
 )
 
-def main(target, config_path, show_effective_config, manifest_args, dynamic):
+def main(target, config_path, show_effective_config, 
+         manifest_args, dynamic,
+         load_results, save_results, ):
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
@@ -90,8 +101,8 @@ def main(target, config_path, show_effective_config, manifest_args, dynamic):
 
     # Run flow, return all potential sinks
     analyzer = Analyzer(effective_config)
-    report = analyzer.analyze(target_path)
-    print(report)
+    report  = analyzer.analyze(target_path)
+    reports = [report.to_dict(target_path)]
 
     # Sanity check if dynamic testing is possible
 
@@ -104,7 +115,15 @@ def main(target, config_path, show_effective_config, manifest_args, dynamic):
         return
 
 
-    # Return results
+    # Save and return results
+    if load_results:
+        reports = load_reports(effective_config["import_results"]) + reports
+
+    if save_results:
+        report.save(effective_config["output_dir"], target_path)
+
+    start_frontend(reports)
+    
 
 if __name__ == "__main__":
     main()

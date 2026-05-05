@@ -8,3 +8,4 @@ pyarmor
 pyinstaller
 docker
 pyyaml
+flask

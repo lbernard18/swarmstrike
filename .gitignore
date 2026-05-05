@@ -1,5 +1,7 @@
 # Shamelessly ripped from https://github.com/github/gitignore/blob/main/Python.gitignore
 
+output/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
