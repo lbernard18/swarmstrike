@@ -2,21 +2,9 @@ click
 pyyaml
 loguru
 networkx
-tree_sitter
-<<<<<<< HEAD
 esprima==4.0.1
-<<<<<<< HEAD
 cryptography
 pyarmor
 pyinstaller
 docker
 pyyaml
-=======
-docker
-pyyaml
->>>>>>> ed5c1e4 (VERY BUGGY version of instancer software up, need to test if its actually airgapped)
-=======
-python-on-whales
-docker
-pyyaml
->>>>>>> 2e5e459d59e27af19488254fccd318929327aeed
