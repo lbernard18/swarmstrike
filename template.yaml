@@ -27,3 +27,7 @@ flow_detection_rules: # Additional rules (should report, something else? idk)
 
 dynamic_testing: # Enabled by default
   enabled: True
+
+output_dir: ./output # Directory to save results to (default to ./output)
+
+import_results: ./output # Directory to load previous runs from

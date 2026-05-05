@@ -3,8 +3,8 @@ import json
 import click
 from pathlib import Path
 from ..static.analyzer import Analyzer
-from ..models.findings import Report
-from ..config.loader import build_effective_config, ConfigError
+from ..config.loader import build_effective_config, ConfigError, load_reports
+from ..frontend.frontend import start_frontend
 
 # The main command
 @click.command()
@@ -13,7 +13,16 @@ from ..config.loader import build_effective_config, ConfigError
     required=False, default="./", 
     help='The target you are running things on (defaults to the current directory)'
 )
-
+@click.option(
+    "-l", "--load-previous", "load_results",
+    required=False, is_flag=True, 
+    help="If we want to load results from previous runs"
+)
+@click.option(
+    "-s", "--save-results", "save_results",
+    required=False, is_flag=True, 
+    help="If we want to load results from previous runs"
+)
 @click.option(
     "-c",
     "--config",
@@ -28,7 +37,8 @@ from ..config.loader import build_effective_config, ConfigError
     help="Print the loaded config and exit",
 )
 
-def main(target, config_path, show_effective_config):
+def main(target, config_path, show_effective_config,
+         load_results, save_results, ):
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
@@ -51,8 +61,9 @@ def main(target, config_path, show_effective_config):
 
     # Run flow, return all potential sinks
     analyzer = Analyzer(effective_config)
-    report = analyzer.analyze(target_path)
-    print(report)
+    report  = analyzer.analyze(target_path)
+    reports = [report]
+    # print(report)
 
     # Sanity check if dynamic testing is possible
 
@@ -60,7 +71,15 @@ def main(target, config_path, show_effective_config):
     # Run dynamic testing
 
 
-    # Return results
+    # Save and return results
+    if load_results:
+        reports = load_reports(effective_config["import_results"]) + reports
+
+    if save_results:
+        report.save(effective_config["output_dir"])
+
+    # start_frontend(reports)
+    
 
 if __name__ == "__main__":
     main()

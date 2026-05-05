@@ -9,6 +9,8 @@ from typing import Any
 
 import yaml
 
+import json
+
 from ..models.sources import PYTHON_SOURCES, JS_SOURCES
 from ..models.sinks import PYTHON_SINKS, JS_SINKS
 from ..models.sanitizers import PYTHON_SANITIZERS, JS_SANITIZERS
@@ -36,6 +38,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "dynamic_testing": {
         "enabled": True,
     },
+    "output_dir": "./output/",
+    "import_results": "./output/"
 }
 
 def _merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -102,6 +106,17 @@ def load_config_file(config_path:str | None) -> dict[str, Any]:
         raise ConfigError(f"Top-level YAML config must be a dictionary/object. ")
 
     return data
+
+def load_reports(directory):
+    out_dir = Path(directory)
+    if not out_dir.exists():
+        return []
+
+    reports = []
+    for report_file in sorted(out_dir.glob("report_*.json"), reverse=True):
+        reports.append(json.loads(report_file.read_text(encoding="utf-8")))
+
+    return reports
 
 def build_effective_config(
         target_path: str,

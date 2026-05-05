@@ -44,6 +44,15 @@ class ASTNode:
     # Returns string representation (in the form "[nodeType] name @ file:lineNum")
     def __str__(self) -> str:
         return f"[{self.nodeType.value}] {self.name} @ {self.file}:{self.lineNum}"
+    
+    def to_dict(self) -> dict:
+        return {
+            "name":     self.name,
+            "type":     self.nodeType.value,
+            "file":     str(self.file),
+            "line":     self.lineNum,
+            "language": self.language,
+        }
 
 # all the AST Nodes - names are self explanatory
 @dataclass(kw_only=True)
@@ -108,3 +117,13 @@ class TaintFlow:
         flow += f"    {self.path[num_nodes-1]}"
 
         return flow
+    
+    def to_dict(self) -> dict:
+        return {
+            "severity":  self.severity.name,
+            "sanitized": self.sanitized,
+            "endpoint":  self.endpoint,
+            "source":    self.source.to_dict(),
+            "sink":      self.sink.to_dict(),
+            "path":      [n.to_dict() for n in self.path],
+        }
