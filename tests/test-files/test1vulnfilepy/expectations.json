@@ -1,0 +1,22 @@
+{
+  "cmdi_direct": {"vulnerable": true, "types": ["cmdi"]},
+  "cmdi_subprocess": {"vulnerable": true, "types": ["cmdi"]},
+  "cmdi_popen": {"vulnerable": true, "types": ["cmdi"]},
+  "cmdi_call": {"vulnerable": true, "types": ["cmdi"]},
+  "rce_eval": {"vulnerable": true, "types": ["rce"]},
+  "rce_exec": {"vulnerable": true, "types": ["rce"]},
+  "rce_compile": {"vulnerable": true, "types": ["rce"]},
+  "sqli_cursor": {"vulnerable": true, "types": ["sqli"]},
+  "sqli_connection": {"vulnerable": true, "types": ["sqli"]},
+  "ssti": {"vulnerable": true, "types": ["ssti"]},
+  "path_read": {"vulnerable": true, "types": ["path-traversal"]},
+  "deser_pickle": {"vulnerable": true, "types": ["deserialization"]},
+  "path_read_hop": {"vulnerable": true, "types": ["path-traversal"]},
+  "deser_yaml": {"vulnerable": true, "types": ["deserialization"]},
+  "multihop_three": {"vulnerable": true, "types": ["rce"]},
+  "multihop_through_call": {"vulnerable": true, "types": ["cmdi"]},
+  "safe_literal": {"vulnerable": false},
+  "safe_overwrite": {"vulnerable": false},
+  "safe_unrelated": {"vulnerable": false},
+  "multiple_path_from_input": {"vulnerable": true, "types": ["rce", "info"]}
+}

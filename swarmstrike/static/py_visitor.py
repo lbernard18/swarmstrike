@@ -1,5 +1,6 @@
 # Converts a AST into sources and sinks
 import ast
+import sys
 from ..models.sources import PYTHON_SOURCES
 from ..models.sinks import PYTHON_SINKS
 from ..models.sanitizers import PYTHON_SANITIZERS
@@ -26,9 +27,15 @@ class PythonVisitor(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign):
         tainted_node = self.visit(node.value)
+
+        # Flatten targets if we have multiple assignments
+        flat_targets = []
+        for target in node.targets:
+            flat_targets.extend(self.extract_target_names(target))
+
         if tainted_node:
             # If we have multiple targets
-            for target in node.targets:
+            for target in flat_targets:
                 target_name = self.resolve_name(target)
                 if not target_name: continue
 
@@ -44,7 +51,7 @@ class PythonVisitor(ast.NodeVisitor):
                 self.propagate_flow(tainted_node, target_node)
         else:
             # If we have multiple targets
-            for target in node.targets:
+            for target in flat_targets:
                 target_name = self.resolve_name(target)
                 if not target_name: continue
 
@@ -311,10 +318,20 @@ class PythonVisitor(ast.NodeVisitor):
         # Subscripts
         if isinstance(node, ast.Subscript):
             return self.resolve_name(node.value)
+    
+    # Extract all target names from an assignment
+    def extract_target_names(self, target) -> list[ast.AST]:
+        if isinstance(target, (ast.Tuple, ast.List)):
+            names = []
+            for elt in target.elts:
+                names.extend(self.extract_target_names(elt))
+            return names
+        return [target]
 
     # Return only flows that have reached a sink    
     def flows(self) -> list[TaintFlow]:
         ret = []
+        #self.print_flows(self.taint_flows)
         for f in self.taint_flows:
             # if not complete move on
             if not f.is_complete():
@@ -333,3 +350,17 @@ class PythonVisitor(ast.NodeVisitor):
             ret.append(f)
         return ret
 
+
+    # For debugging purposes
+    def print_flows(self, flows: list[TaintFlow]):
+        for f in flows:
+            if f.is_complete():
+                print(f"Flow from {f.source.name} to {f.sink.name} at {f.sink.file}:{f.sink.lineNum}, sanitized: {f.sanitized}")
+                print("  Path:")
+                for node in f.path:
+                    print(f"    {node.name} ({node.file}:{node.lineNum})")
+            else:
+                print(f"Incomplete flow from {f.source.name} with no sink, path length: {len(f.path)}")
+                print("  Path:")
+                for node in f.path:
+                    print(f"    {node.name} ({node.file}:{node.lineNum})")
