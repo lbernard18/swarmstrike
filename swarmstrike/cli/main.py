@@ -6,6 +6,7 @@ from pathlib import Path
 from swarmstrike.static.analyzer import Analyzer
 from swarmstrike.models.findings import Report
 from swarmstrike.config.loader import build_effective_config, ConfigError
+from swarmstrike.dynamic.docker_engine import*
 
 # # Crypto utils
 from swarmstrike.crypto.manifest_gen import create_manifest
@@ -47,7 +48,6 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Dynamic analysis engine",
 )
 
-<<<<<<< HEAD
 # Crypto
 @click.option(
     "-m",
@@ -59,9 +59,6 @@ from swarmstrike.crypto.sig_verif import verify_Signature
 )
 
 def main(target, config_path, show_effective_config, manifest_args, dynamic):
-=======
-def main(target, config_path, dynamic, show_effective_config):
->>>>>>> 2e5e459d59e27af19488254fccd318929327aeed
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
