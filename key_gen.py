@@ -20,4 +20,3 @@ public_der = public_key.public_bytes(
 )
 
 print(f"Send this to swarmstrike team:\n{public_der.hex()}")
-

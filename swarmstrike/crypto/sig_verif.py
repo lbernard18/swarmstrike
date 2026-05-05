@@ -4,9 +4,7 @@ import sys
 from pathlib import Path
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-
-PUBLIC_KEY = "3059301306072a8648ce3d020106082a8648ce3d0301070342000488ef68a13bac6432705516c7c4bfc04a003766cb3ddb2a5ba81b3c2e5b1c1423d834d69651054b5279a5302521d00008d467da6e3806bdb2eca9d792074abed8"
-COMPANY_ID = "Company_A"
+from .config import PUBLIC_KEY, COMPANY_ID
 
 def verify_Signature(path: Path):
     try:

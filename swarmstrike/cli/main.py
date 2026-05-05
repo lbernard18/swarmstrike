@@ -2,13 +2,14 @@
 import json
 import click
 from pathlib import Path
-from ..static.analyzer import Analyzer
-from ..models.findings import Report
-from ..config.loader import build_effective_config, ConfigError
 
-# Crypto utils
-from ..crypto.manifest_gen import create_manifest
-from ..crypto.sig_verif import verify_Signature
+from swarmstrike.static.analyzer import Analyzer
+from swarmstrike.models.findings import Report
+from swarmstrike.config.loader import build_effective_config, ConfigError
+
+# # Crypto utils
+from swarmstrike.crypto.manifest_gen import create_manifest
+from swarmstrike.crypto.sig_verif import verify_Signature
 
 # The main command
 @click.command()
