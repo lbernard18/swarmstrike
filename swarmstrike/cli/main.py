@@ -4,18 +4,32 @@ import click
 from pathlib import Path
 from ..static.analyzer import Analyzer
 from ..models.findings import Report
-from ..config.loader import build_effective_config, ConfigError
+from ..config.loader import build_effective_config, ConfigError, load_reports
 from ..dynamic.docker_engine import *
 from ..dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
+from ...swarmstrike.frontend.frontend import start_frontend
+
+# # Crypto utils
+from ...swarmstrike.crypto.manifest_gen import create_manifest
+from ...swarmstrike.crypto.sig_verif import verify_Signature
 
 # The main command
 @click.command()
 @click.option(
-    "-t", "--target", 
-    required=False, default="./", 
+    "-t", "--target",
+    required=False, default="./",
     help='The target you are running things on (defaults to the current directory)'
 )
-
+@click.option(
+    "-l", "--load-previous", "load_results",
+    required=False, is_flag=True, 
+    help="If we want to load results from previous runs"
+)
+@click.option(
+    "-s", "--save-results", "save_results",
+    required=False, is_flag=True, 
+    help="If we want to load results from previous runs"
+)
 @click.option(
     "-c",
     "--config",
@@ -36,8 +50,19 @@ from ..dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
     is_flag=True,
     help="Print the loaded config and exit",
 )
+# Crypto
+@click.option(
+    "-m",
+    "--manifest",
+    "manifest_args",
+    nargs=2,
+    type=(click.Path(exists=True), str),
+    help="Generate a manifest using: -m <key_path> <company_id>",
+)
 
-def main(target, config_path, dynamic, show_effective_config):
+def main(target, config_path, show_effective_config, 
+         manifest_args, dynamic,
+         load_results, save_results, ):
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
@@ -49,25 +74,36 @@ def main(target, config_path, dynamic, show_effective_config):
     except ConfigError as e:
         raise click.ClickException(str(e))
 
+    # Crypto manifest generation
+    if manifest_args:
+        (private_key_path, company_id) = manifest_args
+        try:
+            create_manifest(company_id, private_key_path)
+            click.echo(f"Success: Manifest generated using {private_key_path}, see .manifest.json in your current directory (ls -la).")
+            return
+        except Exception as e:
+            raise click.ClickException(f"Manifest generation failed: {e}")
+
+
     target_path = Path(effective_config["target_path"])
 
     print("Input validated. Config is ready for static analysis.")
 
-    # Temp for now
-    if dynamic:
-        # TODO: compose file config, port config.
-        start_engine(target_path)
-        return
 
     if show_effective_config:
         print("Printing config below:")
         print(json.dumps(effective_config, indent=2))
         return
 
+    # TODO: Make this path specified in the config.
+    if not verify_Signature(target_path):
+        raise click.ClickException("Signature verification failed.")
+
+
     # Run flow, return all potential sinks
     analyzer = Analyzer(effective_config)
-    report = analyzer.analyze(target_path)
-    print(report)
+    report  = analyzer.analyze(target_path)
+    reports = [report.to_dict(target_path)]
 
     # Sanity check if dynamic testing is possible
     if dynamic:
@@ -78,9 +114,22 @@ def main(target, config_path, dynamic, show_effective_config):
 
 
     # Run dynamic testing
+    # Temp for now
+    if dynamic:
+        # TODO: compose file config, port config.
+        start_engine(target_path)
+        return
 
 
-    # Return results
+    # Save and return results
+    if load_results:
+        reports = load_reports(effective_config["import_results"]) + reports
+
+    if save_results:
+        report.save(effective_config["output_dir"], target_path)
+
+    start_frontend(reports)
+    
 
 if __name__ == "__main__":
     main()

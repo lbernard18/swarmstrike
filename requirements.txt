@@ -2,8 +2,10 @@ click
 pyyaml
 loguru
 networkx
-tree_sitter
 esprima==4.0.1
-python-on-whales
+cryptography
+pyarmor
+pyinstaller
 docker
 pyyaml
+flask
