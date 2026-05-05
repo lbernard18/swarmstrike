@@ -4,3 +4,6 @@ loguru
 networkx
 tree_sitter
 esprima==4.0.1
+cryptography
+pyarmor
+pyinstaller
