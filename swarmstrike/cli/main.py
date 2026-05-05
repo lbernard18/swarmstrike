@@ -6,6 +6,7 @@ from pathlib import Path
 from swarmstrike.static.analyzer import Analyzer
 from swarmstrike.models.findings import Report
 from swarmstrike.config.loader import build_effective_config, ConfigError
+from swarmstrike.dynamic.docker_engine import*
 
 # # Crypto utils
 from swarmstrike.crypto.manifest_gen import create_manifest
@@ -28,9 +29,23 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Optional local YAML config file",
 )
 @click.option(
+    "-d",
+    "--dynamic",
+    required=False,
+    default=False,
+    help="If we want to run the dynamic testing engine"
+)
+@click.option(
     "--show-effective-config",
     is_flag=True,
     help="Print the loaded config and exit",
+)
+@click.option(
+    "-d",
+    "--dynamic",
+    "dynamic",
+    is_flag=True,
+    help="Dynamic analysis engine",
 )
 
 # Crypto
@@ -43,7 +58,7 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Generate a manifest using: -m <key_path> <company_id>",
 )
 
-def main(target, config_path, show_effective_config, manifest_args):
+def main(target, config_path, show_effective_config, manifest_args, dynamic):
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
@@ -69,6 +84,12 @@ def main(target, config_path, show_effective_config, manifest_args):
     target_path = Path(effective_config["target_path"])
 
     print("Input validated. Config is ready for static analysis.")
+
+    # Temp for now
+    if dynamic:
+        # TODO: compose file config, port config.
+        start_engine(target_path)
+        return
 
     if show_effective_config:
         print("Printing config below:")
