@@ -1,5 +1,6 @@
 {
-  "generated_at": "20260505T013609Z",
+  "generated_at": "20260505T015641Z",
+  "source_dir": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy",
   "total": 19,
   "findings": [
     {
@@ -9,38 +10,40 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 43,
         "language": "python"
       },
       "sink": {
         "name": "eval",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 44,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "rce"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 43,
           "language": "python"
         },
         {
           "name": "expr",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 43,
           "language": "python"
         },
         {
           "name": "eval",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 44,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "rce"
         }
       ]
     },
@@ -51,45 +54,47 @@
       "source": {
         "name": "request.json",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 49,
         "language": "python"
       },
       "sink": {
         "name": "exec",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 51,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "rce"
       },
       "path": [
         {
           "name": "request.json",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 49,
           "language": "python"
         },
         {
           "name": "body",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 49,
           "language": "python"
         },
         {
           "name": "code",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 50,
           "language": "python"
         },
         {
           "name": "exec",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 51,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "rce"
         }
       ]
     },
@@ -100,52 +105,54 @@
       "source": {
         "name": "request.form",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 56,
         "language": "python"
       },
       "sink": {
         "name": "compile",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 59,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "rce"
       },
       "path": [
         {
           "name": "request.form",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 56,
           "language": "python"
         },
         {
           "name": "form_data",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 56,
           "language": "python"
         },
         {
           "name": "step1",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 57,
           "language": "python"
         },
         {
           "name": "step2",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 58,
           "language": "python"
         },
         {
           "name": "compile",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 59,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "rce"
         }
       ]
     },
@@ -156,59 +163,61 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 109,
         "language": "python"
       },
       "sink": {
         "name": "eval",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 113,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "rce"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 109,
           "language": "python"
         },
         {
           "name": "source",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 109,
           "language": "python"
         },
         {
           "name": "a",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 110,
           "language": "python"
         },
         {
           "name": "b",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 111,
           "language": "python"
         },
         {
           "name": "c",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 112,
           "language": "python"
         },
         {
           "name": "eval",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 113,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "rce"
         }
       ]
     },
@@ -219,45 +228,47 @@
       "source": {
         "name": "input",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 144,
         "language": "python"
       },
       "sink": {
         "name": "eval",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 146,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "rce"
       },
       "path": [
         {
           "name": "input",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 144,
           "language": "python"
         },
         {
           "name": "a",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 144,
           "language": "python"
         },
         {
           "name": "c",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 145,
           "language": "python"
         },
         {
           "name": "eval",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 146,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "rce"
         }
       ]
     },
@@ -268,38 +279,40 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 13,
         "language": "python"
       },
       "sink": {
         "name": "os.system",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 14,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "cmdi"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 13,
           "language": "python"
         },
         {
           "name": "cmd",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 13,
           "language": "python"
         },
         {
           "name": "os.system",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 14,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "cmdi"
         }
       ]
     },
@@ -310,52 +323,54 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 17,
         "language": "python"
       },
       "sink": {
         "name": "os.system",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 19,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "cmdi"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 17,
           "language": "python"
         },
         {
           "name": "cmd",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 17,
           "language": "python"
         },
         {
           "name": "BinOp",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 18,
           "language": "python"
         },
         {
           "name": "aaa",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 18,
           "language": "python"
         },
         {
           "name": "os.system",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 19,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "cmdi"
         }
       ]
     },
@@ -366,38 +381,40 @@
       "source": {
         "name": "request.form",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 24,
         "language": "python"
       },
       "sink": {
         "name": "subprocess.run",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 25,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "cmdi"
       },
       "path": [
         {
           "name": "request.form",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 24,
           "language": "python"
         },
         {
           "name": "user_cmd",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 24,
           "language": "python"
         },
         {
           "name": "subprocess.run",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 25,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "cmdi"
         }
       ]
     },
@@ -408,45 +425,47 @@
       "source": {
         "name": "request.data",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 30,
         "language": "python"
       },
       "sink": {
         "name": "subprocess.Popen",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 32,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "cmdi"
       },
       "path": [
         {
           "name": "request.data",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 30,
           "language": "python"
         },
         {
           "name": "raw",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 30,
           "language": "python"
         },
         {
           "name": "cleaned",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 31,
           "language": "python"
         },
         {
           "name": "subprocess.Popen",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 32,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "cmdi"
         }
       ]
     },
@@ -457,38 +476,40 @@
       "source": {
         "name": "request.headers",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 37,
         "language": "python"
       },
       "sink": {
         "name": "subprocess.call",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 38,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "cmdi"
       },
       "path": [
         {
           "name": "request.headers",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 37,
           "language": "python"
         },
         {
           "name": "header",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 37,
           "language": "python"
         },
         {
           "name": "subprocess.call",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 38,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "cmdi"
         }
       ]
     },
@@ -499,52 +520,54 @@
       "source": {
         "name": "request.form",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 119,
         "language": "python"
       },
       "sink": {
         "name": "os.system",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 121,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "cmdi"
       },
       "path": [
         {
           "name": "request.form",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 119,
           "language": "python"
         },
         {
           "name": "raw",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 119,
           "language": "python"
         },
         {
           "name": "transform",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 120,
           "language": "python"
         },
         {
           "name": "processed",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 120,
           "language": "python"
         },
         {
           "name": "os.system",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 121,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "cmdi"
         }
       ]
     },
@@ -555,38 +578,40 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 77,
         "language": "python"
       },
       "sink": {
         "name": "render_template_string",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 78,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "ssti"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 77,
           "language": "python"
         },
         {
           "name": "template",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 77,
           "language": "python"
         },
         {
           "name": "render_template_string",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 78,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "ssti"
         }
       ]
     },
@@ -597,38 +622,40 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 64,
         "language": "python"
       },
       "sink": {
         "name": "cursor.execute",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 65,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "sqli"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 64,
           "language": "python"
         },
         {
           "name": "user_id",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 64,
           "language": "python"
         },
         {
           "name": "cursor.execute",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 65,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "sqli"
         }
       ]
     },
@@ -639,45 +666,47 @@
       "source": {
         "name": "request.form",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 70,
         "language": "python"
       },
       "sink": {
         "name": "connection.execute",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 72,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "sqli"
       },
       "path": [
         {
           "name": "request.form",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 70,
           "language": "python"
         },
         {
           "name": "username",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 70,
           "language": "python"
         },
         {
           "name": "query",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 71,
           "language": "python"
         },
         {
           "name": "connection.execute",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 72,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "sqli"
         }
       ]
     },
@@ -688,38 +717,40 @@
       "source": {
         "name": "request.args",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 83,
         "language": "python"
       },
       "sink": {
         "name": "open",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 84,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "path-traversal"
       },
       "path": [
         {
           "name": "request.args",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 83,
           "language": "python"
         },
         {
           "name": "filename",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 83,
           "language": "python"
         },
         {
           "name": "open",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 84,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "path-traversal"
         }
       ]
     },
@@ -730,45 +761,47 @@
       "source": {
         "name": "request.cookies",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 96,
         "language": "python"
       },
       "sink": {
         "name": "open",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 98,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "path-traversal"
       },
       "path": [
         {
           "name": "request.cookies",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 96,
           "language": "python"
         },
         {
           "name": "cookie_val",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 96,
           "language": "python"
         },
         {
           "name": "path",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 97,
           "language": "python"
         },
         {
           "name": "open",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 98,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "path-traversal"
         }
       ]
     },
@@ -779,38 +812,40 @@
       "source": {
         "name": "request.data",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 89,
         "language": "python"
       },
       "sink": {
         "name": "pickle.loads",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 90,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "deserialization"
       },
       "path": [
         {
           "name": "request.data",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 89,
           "language": "python"
         },
         {
           "name": "blob",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 89,
           "language": "python"
         },
         {
           "name": "pickle.loads",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 90,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "deserialization"
         }
       ]
     },
@@ -821,45 +856,47 @@
       "source": {
         "name": "request.data",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 102,
         "language": "python"
       },
       "sink": {
         "name": "yaml.load",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 104,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "deserialization"
       },
       "path": [
         {
           "name": "request.data",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 102,
           "language": "python"
         },
         {
           "name": "raw",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 102,
           "language": "python"
         },
         {
           "name": "payload",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 103,
           "language": "python"
         },
         {
           "name": "yaml.load",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 104,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "deserialization"
         }
       ]
     },
@@ -870,38 +907,40 @@
       "source": {
         "name": "input",
         "type": "source",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 144,
         "language": "python"
       },
       "sink": {
         "name": "print",
         "type": "sink",
-        "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+        "file": "tests/test-files/test1vulnfilepy/vuln.py",
         "line": 147,
-        "language": "python"
+        "language": "python",
+        "vuln_class": "info"
       },
       "path": [
         {
           "name": "input",
           "type": "source",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 144,
           "language": "python"
         },
         {
           "name": "b",
           "type": "generic",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 144,
           "language": "python"
         },
         {
           "name": "print",
           "type": "sink",
-          "file": "/home/jono1231/cse481s/swarmstrike/tests/test-files/test1vulnfilepy/vuln.py",
+          "file": "tests/test-files/test1vulnfilepy/vuln.py",
           "line": 147,
-          "language": "python"
+          "language": "python",
+          "vuln_class": "info"
         }
       ]
     }

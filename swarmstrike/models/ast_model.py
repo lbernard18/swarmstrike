@@ -64,6 +64,9 @@ class Sink(ASTNode):
     nodeType: NodeType = field(default=NodeType.SINK, init=False)
     vuln_class: str = "unknown"
 
+    def to_dict(self) -> dict:
+        return {**super().to_dict(), "vuln_class": self.vuln_class}
+
 @dataclass(kw_only=True)
 class Sanitizer(ASTNode):
     nodeType: NodeType = field(default=NodeType.SANITIZER, init=False)
@@ -118,12 +121,12 @@ class TaintFlow:
 
         return flow
     
-    def to_dict(self) -> dict:
+    def to_dict(self, rel=str) -> dict:
         return {
             "severity":  self.severity.name,
             "sanitized": self.sanitized,
             "endpoint":  self.endpoint,
-            "source":    self.source.to_dict(),
-            "sink":      self.sink.to_dict(),
-            "path":      [n.to_dict() for n in self.path],
+            "source":    {**self.source.to_dict(), "file": rel(self.source.file)},
+            "sink":      {**self.sink.to_dict(),   "file": rel(self.sink.file)},
+            "path":      [{**n.to_dict(), "file": rel(n.file)} for n in self.path],
         }

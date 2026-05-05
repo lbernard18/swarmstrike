@@ -35,8 +35,8 @@ class Finding:
         return  f"[{self.severity.name}] {self.vuln_class.upper()}\n" \
                 + f"{self.flow.summary()}"
     
-    def to_dict(self) -> dict:
-        return {"severity": self.severity.name, **self.flow.to_dict()}
+    def to_dict(self, rel=str) -> dict:
+        return {"severity": self.severity.name, **self.flow.to_dict(rel)}
 
 # Aggregated findings
 class Report:
@@ -54,22 +54,33 @@ class Report:
     def __init__(self):
         self.findings = []
 
-    def save(self, directory):
+    def to_dict(self, target_dir):
+        cwd = Path.cwd()
+        def rel(p):
+            try:
+                return str(Path(p).relative_to(cwd))
+            except ValueError:
+                return str(p)
+
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        return {
+            "generated_at": timestamp,
+            "source_dir":   str(target_dir or cwd),
+            "total":        len(self.findings),
+            "findings":     [f.to_dict(rel) for f in self.by_severity()],
+        }
+
+    def save(self, directory, target_dir=None):
         """
         Serialize findings to a timestamped JSON file in `directory`.
         """
         out_dir = Path(directory)
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        out_path = out_dir / f"report_{timestamp}.json"
-
-        payload = {
-            "generated_at": timestamp,
-            "total":        len(self.findings),
-            "findings":     [f.to_dict() for f in self.by_severity()],
-        }
-
+        out_dir = Path(directory)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        payload = self.to_dict(target_dir=target_dir)
+        out_path = out_dir / f"report_{payload['generated_at']}.json"
         out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         return out_path
 

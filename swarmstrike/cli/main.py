@@ -103,8 +103,7 @@ def main(target, config_path, show_effective_config,
     # Run flow, return all potential sinks
     analyzer = Analyzer(effective_config)
     report  = analyzer.analyze(target_path)
-    reports = [report]
-    # print(report)
+    reports = [report.to_dict(target_path)]
 
     # Sanity check if dynamic testing is possible
 
@@ -122,9 +121,9 @@ def main(target, config_path, show_effective_config,
         reports = load_reports(effective_config["import_results"]) + reports
 
     if save_results:
-        report.save(effective_config["output_dir"])
+        report.save(effective_config["output_dir"], target_path)
 
-    # start_frontend(reports)
+    start_frontend(reports)
     
 
 if __name__ == "__main__":
