@@ -40,14 +40,6 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     is_flag=True,
     help="Print the loaded config and exit",
 )
-@click.option(
-    "-d",
-    "--dynamic",
-    "dynamic",
-    is_flag=True,
-    help="Dynamic analysis engine",
-)
-
 # Crypto
 @click.option(
     "-m",
@@ -85,17 +77,13 @@ def main(target, config_path, show_effective_config, manifest_args, dynamic):
 
     print("Input validated. Config is ready for static analysis.")
 
-    # Temp for now
-    if dynamic:
-        # TODO: compose file config, port config.
-        start_engine(target_path)
-        return
 
     if show_effective_config:
         print("Printing config below:")
         print(json.dumps(effective_config, indent=2))
         return
 
+    # TODO: Make this path specified in the config.
     if not verify_Signature(target_path):
         raise click.ClickException("Signature verification failed.")
 
@@ -109,6 +97,11 @@ def main(target, config_path, show_effective_config, manifest_args, dynamic):
 
 
     # Run dynamic testing
+    # Temp for now
+    if dynamic:
+        # TODO: compose file config, port config.
+        start_engine(target_path)
+        return
 
 
     # Return results
