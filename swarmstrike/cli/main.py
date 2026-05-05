@@ -28,6 +28,13 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Optional local YAML config file",
 )
 @click.option(
+    "-d",
+    "--dynamic",
+    required=False,
+    default=False,
+    help="If we want to run the dynamic testing engine"
+)
+@click.option(
     "--show-effective-config",
     is_flag=True,
     help="Print the loaded config and exit",
@@ -40,6 +47,7 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     help="Dynamic analysis engine",
 )
 
+<<<<<<< HEAD
 # Crypto
 @click.option(
     "-m",
@@ -51,6 +59,9 @@ from swarmstrike.crypto.sig_verif import verify_Signature
 )
 
 def main(target, config_path, show_effective_config, manifest_args, dynamic):
+=======
+def main(target, config_path, dynamic, show_effective_config):
+>>>>>>> 2e5e459d59e27af19488254fccd318929327aeed
     # print(f"Testing with target: {target}")
 
     # Setup/parse command arguments
