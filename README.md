@@ -10,5 +10,5 @@
 - Build the binary: `python build.py -k private_key.pem -c yourCompanyId` (creates a `dist/` folder with the binary)
 
 **Run:**
-- Generate manifest: `clear && dist/swarmstrike_yourCompanyId -m path/to/private_key.pem yourCompanyId` (creates `.manifest.json` — move it to your target before the next step)
+- Generate manifest: `clear && dist/swarmstrike_yourCompanyId -m path/to/private_key.pem yourCompanyId` (creates `.manifest.json` - move it to your target before the next step)
 - Run on target: `clear && dist/swarmstrike_yourCompanyId -t path/to/target`
