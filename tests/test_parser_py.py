@@ -1,6 +1,7 @@
 import pytest
 import ast
 import json
+import sys
 from pathlib import Path
 from swarmstrike.static.py_visitor import PythonVisitor
 from swarmstrike.static.globalctx import GlobalTaintContext
@@ -55,3 +56,18 @@ def test_visitor_logic(func_name, expected, print_ast):
             if print_ast:
                 print(ast.dump(func_node, indent=4))
             raise e
+        
+def print_ast_for_file(filepath):
+    with open(filepath, "r") as f:
+        tree = ast.parse(f.read())
+    print(ast.dump(tree, indent=4))
+
+    visitor = PythonVisitor(filename=filepath, ctx=GlobalTaintContext())
+    visitor.visit(tree)
+    flows = visitor.flows()
+    visitor.print_flows(flows)
+
+if __name__ == "__main__":
+    target = sys.argv[1] if len(sys.argv) > 1 else VULN_PATH
+    print(f"--- Printing AST for: {target} ---")
+    print_ast_for_file(target)
