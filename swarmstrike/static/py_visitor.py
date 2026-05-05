@@ -353,6 +353,7 @@ class PythonVisitor(ast.NodeVisitor):
 
     # For debugging purposes
     def print_flows(self, flows: list[TaintFlow]):
+        print(f"--- Printing {len(flows)} flows ---")
         for f in flows:
             if f.is_complete():
                 print(f"Flow from {f.source.name} to {f.sink.name} at {f.sink.file}:{f.sink.lineNum}, sanitized: {f.sanitized}")

@@ -8,6 +8,12 @@ PYTHON_SOURCES: dict[str, str] = {
     "request.data"          : "Flask/Django raw body",
     "request.cookies"       : "Flask/Django cookies",
     "request.headers"       : "Flask/Django headers",
+    "request.args.get"      : "Flask/Django query params",
+    "request.form.get"      : "Flask/Django form body",
+    "request.json.get"      : "Flask/Django JSON body",
+    "request.data.get"      : "Flask/Django raw body",
+    "request.cookies.get"   : "Flask/Django cookies",
+    "request.headers.get"   : "Flask/Django headers",
     # Not sure if these actually are needed but good to make note of
     # environment vars/input/argv could also be sources but assume those are secured by the developer?
     # "open"                  : "file read",
