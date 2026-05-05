@@ -1,5 +1,5 @@
-from sql_payloads import SQL_PAYLOADS
-from timeout_payloads import TIMEOUT_PAYLOADS
+from .sql_payloads import SQL_PAYLOADS
+from .timeout_payloads import TIMEOUT_PAYLOADS
 
 PAYLOAD_MAP = {
     "rce": TIMEOUT_PAYLOADS,

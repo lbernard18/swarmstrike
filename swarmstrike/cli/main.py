@@ -6,6 +6,7 @@ from ..static.analyzer import Analyzer
 from ..models.findings import Report
 from ..config.loader import build_effective_config, ConfigError
 from ..dynamic.docker_engine import *
+from ..dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
 
 # The main command
 @click.command()
@@ -69,6 +70,11 @@ def main(target, config_path, dynamic, show_effective_config):
     print(report)
 
     # Sanity check if dynamic testing is possible
+    if dynamic:
+        dynamic_analyzer = PythonDynamicAnalyzer(port=5000)
+        dynamic_analyzer.analyze(5000, report.findings.map(lambda f: f.flow))
+
+        
 
 
     # Run dynamic testing
