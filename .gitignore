@@ -218,4 +218,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 #Cryptography
-#Mb keys later
+private_key.pem
+.manifest.json
