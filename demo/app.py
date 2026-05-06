@@ -19,3 +19,6 @@ def multi_file():
 def multi_file():
     user_id = request.args
     sanitizer(user_id)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)

@@ -41,7 +41,7 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     "-d",
     "--dynamic",
     required=False,
-    default=False,
+    is_flag=True,
     help="If we want to run the dynamic testing engine"
 )
 @click.option(
@@ -95,8 +95,8 @@ def main(target, config_path, show_effective_config,
         return
 
     # TODO: Make this path specified in the config.
-    # if not verify_Signature(target_path):
-    #     raise click.ClickException("Signature verification failed.")
+    if not verify_Signature(target_path):
+        raise click.ClickException("Signature verification failed.")
 
 
     # Run flow, return all potential sinks
@@ -123,7 +123,7 @@ def main(target, config_path, show_effective_config,
     if save_results:
         report.save(effective_config["output_dir"], target_path)
 
-    # start_frontend(reports)
+    start_frontend(reports)
     
 
 if __name__ == "__main__":
