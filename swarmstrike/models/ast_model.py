@@ -100,6 +100,15 @@ class TaintFlow:
             all(a.file == b.file and a.lineNum == b.lineNum
                 for a, b in zip(self.path, other.path))
         )
+    
+    def __hash__(self):
+        return hash((
+            self.source.file,
+            self.source.lineNum,
+            self.sink.file if self.sink is not None else None,
+            self.sink.lineNum if self.sink is not None else None,
+            tuple((n.file, n.lineNum) for n in self.path),
+        ))
 
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:

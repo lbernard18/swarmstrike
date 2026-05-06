@@ -141,7 +141,12 @@ class PythonVisitor(ast.NodeVisitor):
                 language="python",
                 raw=node
             )
-            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            tf = TaintFlow(
+                source=source, sink=None, 
+                path=[source], 
+                sanitized=False,
+                endpoint=self.current_endpoint
+                )
             self.taint_flows.append(tf)
             self.ctx.register_flow(tf)
             return source
@@ -222,6 +227,7 @@ class PythonVisitor(ast.NodeVisitor):
                         sink=None,
                         path=[param_node],
                         sanitized=False,
+                        endpoint=self.current_endpoint
                     )
                     self.taint_flows.append(tf)
                     self.tainted[param] = param_node
@@ -299,7 +305,7 @@ class PythonVisitor(ast.NodeVisitor):
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
-                        endpoint=self.current_endpoint
+                        endpoint=f.endpoint
                     )
                     new_flows.append(new_tf)
         # Append all the new taint flows
