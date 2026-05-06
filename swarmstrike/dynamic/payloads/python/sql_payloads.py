@@ -1,4 +1,4 @@
 
-SQL_PAYLOADS: list[str] = {
-    "' OR 1=1 --"
-}
+SQL_PAYLOADS: list[str] = [
+    "3"
+]

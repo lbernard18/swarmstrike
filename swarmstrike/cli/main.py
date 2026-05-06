@@ -7,11 +7,11 @@ from ..models.findings import Report
 from ..config.loader import build_effective_config, ConfigError, load_reports
 from ..dynamic.docker_engine import *
 from ..dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
-from ...swarmstrike.frontend.frontend import start_frontend
+from ..frontend.frontend import start_frontend
 
 # # Crypto utils
-from ...swarmstrike.crypto.manifest_gen import create_manifest
-from ...swarmstrike.crypto.sig_verif import verify_Signature
+from ..crypto.manifest_gen import create_manifest
+from ..crypto.sig_verif import verify_Signature
 
 # The main command
 @click.command()
@@ -99,26 +99,23 @@ def main(target, config_path, show_effective_config,
     if not verify_Signature(target_path):
         raise click.ClickException("Signature verification failed.")
 
+    print("\n---------- Starting static analysis...  ----------")
 
     # Run flow, return all potential sinks
     analyzer = Analyzer(effective_config)
     report  = analyzer.analyze(target_path)
     reports = [report.to_dict(target_path)]
 
+    print(f"Static analysis complete. {len(report.findings)} potential flows found.")
+    print(report)
+
     # Sanity check if dynamic testing is possible
     if dynamic:
-        dynamic_analyzer = PythonDynamicAnalyzer(port=5000)
-        dynamic_analyzer.analyze(5000, report.findings.map(lambda f: f.flow))
-
-        
-
-
-    # Run dynamic testing
-    # Temp for now
-    if dynamic:
-        # TODO: compose file config, port config.
         start_engine(target_path)
-        return
+        print("\n---------- Starting dynamic analysis... ----------")
+        dynamic_analyzer = PythonDynamicAnalyzer(port=5000)
+        dynamic_analyzer.analyze([f.flow for f in report.findings])
+        print("\n----------- Dynamic analysis complete. -----------\n")
 
 
     # Save and return results

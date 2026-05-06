@@ -88,13 +88,13 @@ def start_container(directory, port, compose_file):
     else:
         try:
             # Dockerfile, build and run normally
-            image, build_logs = DOCKER_CLIENT.images.build(path=str(directory), tag=project_name, rm=True)
+            image, build_logs = DOCKER_CLIENT.images.build(path=str(directory), tag=project_name, rm=True, nocache=True)
             container = DOCKER_CLIENT.containers.run(
                 project_name,
                 detach=True,
                 name=project_name,
                 network="bridge",
-                remove=False,
+                remove=True,
                 dns=["0.0.0.0"],
                 dns_search=[],
                 # Bind only to localhost so the port is not reachable
@@ -166,7 +166,7 @@ def stop_container(container_id):
         try:
             container = DOCKER_CLIENT.containers.get(container_id)
             container.stop()
-            container.remove()
+            #container.remove()
             print(f"Stopped and removed container {container_id}")
         except docker.errors.NotFound:
             print(f"Container {container_id} not found (may have already been removed)")
@@ -203,7 +203,10 @@ def start_engine(filepath, port=5000, compose_file = None):
         stop_container(container_id)
         return
 
-    print(f"Port {port} is up, running /test...")
+    print("Giving Flask a second to boot...")
+    time.sleep(3)
+
+    print(f"Port {port} is up, running")
     try:
         import urllib.request
         url = f"http://127.0.0.1:{port}/test"
@@ -213,4 +216,4 @@ def start_engine(filepath, port=5000, compose_file = None):
     except AssertionError as e:
         print(f"Test failed: {e}")
     except Exception as e:
-        print(f"Could not reach /test endpoint: {e}")
+        print(f"Could not reach {url} : {e}")

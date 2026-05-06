@@ -74,7 +74,7 @@ def index():
     </body></html>
     """
 
-def start_frontend(report_list: list[dict], host: str = "127.0.0.1", port: int = 5000):
+def start_frontend(report_list: list[dict], host: str = "127.0.0.1", port: int = 5001):
     global reports
     reports = report_list
     print(f"Starting frontend on http://{host}:{port}")

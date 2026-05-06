@@ -85,6 +85,7 @@ class TaintFlow:
     sanitized: bool = False
     severity: Severity = Severity.INFO
     endpoint: str = "/" # the endpoint that this points to
+    http_methods: list[str] = field(default_factory=list)
 
     # haha funny if statement move to __eq__ method
     def __eq__(self, other):
@@ -126,6 +127,7 @@ class TaintFlow:
             "severity":  self.severity.name,
             "sanitized": self.sanitized,
             "endpoint":  self.endpoint,
+            "http_methods": self.http_methods,
             "source":    {**self.source.to_dict(), "file": rel(self.source.file)},
             "sink":      {**self.sink.to_dict(),   "file": rel(self.sink.file)},
             "path":      [{**n.to_dict(), "file": rel(n.file)} for n in self.path],

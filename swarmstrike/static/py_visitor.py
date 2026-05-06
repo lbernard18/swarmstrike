@@ -21,6 +21,7 @@ class PythonVisitor(ast.NodeVisitor):
 
         # Hacky but i also did the same thing in 401 lmao
         self.current_endpoint: str | None = None
+        self.current_methods: list[str] = []
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
@@ -180,6 +181,8 @@ class PythonVisitor(ast.NodeVisitor):
         self.ctx.function_params[node.name] = param_names
 
         endpoint = None
+        methods = []
+
         for decorator in node.decorator_list:
             # Matches: @something.route("/path")
             if (
@@ -190,10 +193,24 @@ class PythonVisitor(ast.NodeVisitor):
                 and isinstance(decorator.args[0], ast.Constant)
             ):
                 endpoint = decorator.args[0].value  # e.g. "/test"
+
+                # By default, we assume GET method
+                methods = ["GET"]
+
+                #Extract other methods if specified
+                for kw in decorator.keywords:
+                    if kw.arg == "methods" and isinstance(kw.value, ast.List):
+                        methods = [elt.value for elt in kw.value.elts if isinstance(elt, ast.Constant)]
+
         previous_endpoint = self.current_endpoint  # save for now, set it back later
+        previous_methods = getattr(self, 'current_methods', [])
+        
         if endpoint:
             self.current_endpoint = endpoint
+            self.current_methods = methods
             self.ctx.register_endpoint(node.name, endpoint)
+        else:
+            self.current_methods = []
 
         # Check each parameter as well
         for param in param_names:
@@ -228,6 +245,7 @@ class PythonVisitor(ast.NodeVisitor):
  
         self.generic_visit(node)
         self.current_endpoint = previous_endpoint
+        self.current_methods = previous_methods
 
     def visit_Expr(self, node: ast.Expr):
         return self.visit(node.value)
@@ -299,7 +317,8 @@ class PythonVisitor(ast.NodeVisitor):
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
-                        endpoint=self.current_endpoint
+                        endpoint=self.current_endpoint,
+                        http_methods=self.current_methods
                     )
                     new_flows.append(new_tf)
         # Append all the new taint flows

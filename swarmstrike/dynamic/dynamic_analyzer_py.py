@@ -9,14 +9,14 @@ class PythonDynamicAnalyzer:
         self.port = port
     
     def analyze(self, flows: list[TaintFlow]):
-        url = f"http://127.0.0.1:{self.port}/test"
+        url = f"http://127.0.0.1:{self.port}"
         
         for flow in flows:
             if (flow.sanitized):
                 print(f"\nSkipping sanitized flow from : {flow.source} to {flow.sink}")
                 continue
 
-            if (flow.endpoint == "/"):
+            if (flow.endpoint == "/" or flow.endpoint == None):
                 print(f"\nSkipping flow with no endpoint from : {flow.source} to {flow.sink}")
                 continue
 
@@ -25,23 +25,76 @@ class PythonDynamicAnalyzer:
             sink_type = flow.sink.vuln_class
             payloads = PAYLOAD_MAP.get(sink_type, [])
 
-            print(f"\n Attacking {target_url} (Vulnerability: {sink_type})")
+            print(f"\n[*] Attacking {target_url} (Vulnerability: {sink_type})")
+            if not payloads:
+                print(f"No payloads found for sink type {sink_type}, skipping...")
+                continue
 
             for payload in payloads:
-                try:
-                    data = urllib.parse.urlencode({'input' : payload}).encode('utf-8')
-                    req = urllib.request.Request(target_url, data=data, method='POST')
+                for method in flow.http_methods:
+                    print(f"Testing HTTP method: {method}")
 
-                    with urllib.request.urlopen(req, timeout=5) as response:
-                        print("App survived")
-                
-                except urllib.error.HTTPError as e: 
-                    if e.code >= 500:
-                        print(f"Server crashed/errored (HTTP {e.code}) with payload!")
-                    else:
-                        print(f"Server rejected payload safely (HTTP {e.code})")
-                except Exception as e:
-                    print(f"Connection dropped or timed out! {e}")
+                    try:
+                        match method:
+                            case "GET":
+                                print(f"[   ] Testing payload: '{payload}'")
+                                
+                                # Use GET parameters that Flask actually expects
+                                params = urllib.parse.urlencode({
+                                    'id': payload,
+                                    'cmd': payload,
+                                    'path': payload
+                                })
+                                
+                                full_url = f"{target_url}?{params}"
+                                req = urllib.request.Request(full_url, method='GET')
+
+                                with urllib.request.urlopen(req, timeout=5) as response:
+                                    print("App survived")
+                            case "POST":
+                                print(f"\n[   ] Testing payload: {payload}")
+                                data = urllib.parse.urlencode({'input' : payload}).encode('utf-8')
+                                req = urllib.request.Request(target_url, data=data, method='POST')
+                                with urllib.request.urlopen(req, timeout=5) as response:
+                                    print("App survived")
+
+                            case _:
+                                print(f"HTTP method {method} cannot be tsted yet")
+
+                    except urllib.error.HTTPError as e: 
+                        if e.code >= 500:
+                            print(f"Server crashed/errored (HTTP {e.code}) with payload!")
+                        else:
+                            print(f"Server rejected payload safely (HTTP {e.code})")
+                    except Exception as e:
+                        print(f"Connection dropped or timed out! {e}")
+#                try:
+#                    print(f"\n[   ] Testing payload: {payload}")
+#                    
+#                    # Use GET parameters that Flask actually expects
+#                    params = urllib.parse.urlencode({
+#                        'id': payload,
+#                        'cmd': payload,
+#                        'path': payload
+#                    })
+                    
+#                    full_url = f"{target_url}?{params}"
+#                    req = urllib.request.Request(full_url, method='GET')
+                    # try:
+                    #     print(f"\n[   ] Testing payload: {payload}")
+                    #     data = urllib.parse.urlencode({'input' : payload}).encode('utf-8')
+                    #     req = urllib.request.Request(target_url, data=data, method='POST')
+
+                    #     with urllib.request.urlopen(req, timeout=5) as response:
+                    #         print("App survived")
+                    
+                    # except urllib.error.HTTPError as e: 
+                    #     if e.code >= 500:
+                    #         print(f"Server crashed/errored (HTTP {e.code}) with payload!")
+                    #     else:
+                    #         print(f"Server rejected payload safely (HTTP {e.code})")
+                    # except Exception as e:
+                    #     print(f"Connection dropped or timed out! {e}")
 
 
     if __name__ == "__main__":
