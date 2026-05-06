@@ -7,11 +7,9 @@ class GlobalTaintContext:
         self.globals: dict[str, list[ASTNode]] = {}
         self.function_returns: dict[str, ASTNode] = {}
         self.function_params: dict[str, list[str]] = {}
-        self.flows: set[TaintFlow] = set()
+        self.flows: list[TaintFlow] = []
         self.endpoint_registry: dict[str, str] = {}
 
-    def register_flow(self, flow: TaintFlow):
-        self.flows.add(flow)
 
     def add_global(self, name: str, node: ASTNode):
         if name not in self.globals:

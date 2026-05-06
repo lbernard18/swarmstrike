@@ -80,7 +80,6 @@ class PythonVisitor(ast.NodeVisitor):
                 sanitized=False
             )
             self.taint_flows.append(tf)
-            self.ctx.register_flow(tf)
             return source
         
         # We also check that the arguments aren't untrusted
@@ -148,7 +147,6 @@ class PythonVisitor(ast.NodeVisitor):
                 endpoint=self.current_endpoint
                 )
             self.taint_flows.append(tf)
-            self.ctx.register_flow(tf)
             return source
         return self.tainted.get(name) or self.ctx.globals.get(name)
     
