@@ -58,6 +58,10 @@ class ASTNode:
 @dataclass(kw_only=True)
 class Source(ASTNode):   
     nodeType: NodeType = field(default=NodeType.SOURCE, init=False)
+    param_name: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        return {**super().to_dict(), "param_name": self.param_name}
 
 @dataclass(kw_only=True)
 class Sink(ASTNode):

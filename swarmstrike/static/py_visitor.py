@@ -67,12 +67,18 @@ class PythonVisitor(ast.NodeVisitor):
 
         # First, we check if the function isn't an untrusted source
         if func_name in self.sources:
+            param_name = None
+            if isinstance(node.func, ast.Attribute) and node.func.attr == "get":
+                if node.args and isinstance(node.args[0], ast.Constant):
+                    param_name = node.args[0].value
+
             source = Source(
                 name=func_name, 
                 file=self.filename,
                 lineNum=node.lineno,
                 language="python",
-                raw=node
+                raw=node,
+                param_name=param_name
             )
             tf = TaintFlow(
                 source = source,
@@ -285,8 +291,35 @@ class PythonVisitor(ast.NodeVisitor):
     
     def visit_Subscript(self, node):
         # The subscript is tainted if the base object is tainted
-        tainted_value = self.visit(node.value)
-        return tainted_value
+        name = self.resolve_name(node.value)
+
+        if name and name in self.sources:
+            param_name = None
+            if isinstance(node.slice, ast.Constant):
+                param_name = str(node.slice.value)
+
+            source = Source(
+                name=name,
+                file=self.filename,
+                lineNum=node.lineno,
+                language="python",
+                raw=node,
+                param_name=param_name
+            )
+
+            tf = TaintFlow(
+                source=source, 
+                sink=None, 
+                path=[source], 
+                sanitized=False,
+                endpoint=self.current_endpoint,
+                http_methods=self.current_methods
+            )
+            self.taint_flows.append(tf)
+            self.ctx.register_flow(tf)
+            return source
+        
+        return self.visit(node.value)
     
     # Do imports as well
     def visit_Import(self, node: ast.Import):
