@@ -77,10 +77,10 @@ class PythonVisitor(ast.NodeVisitor):
                 source = source,
                 sink=None,
                 path = [source],
-                sanitized=False
+                sanitized=False,
+                endpoint=self.current_endpoint 
             )
             self.taint_flows.append(tf)
-            self.ctx.register_flow(tf)
             return source
         
         # We also check that the arguments aren't untrusted
@@ -118,6 +118,9 @@ class PythonVisitor(ast.NodeVisitor):
                     param_names = self.ctx.function_params[func_name]
                     if i < len(param_names):
                         self.ctx.add_global(param_names[i], tainted_origin)
+                        already_seen = self.ctx.add_global(param_names[i], tainted_origin)
+                        if not already_seen and self.current_endpoint:
+                            self.ctx.param_endpoint.setdefault(param_names[i], []).append(self.current_endpoint)
 
                 self.propagate_flow(tainted_origin, result_node)
 
@@ -141,9 +144,13 @@ class PythonVisitor(ast.NodeVisitor):
                 language="python",
                 raw=node
             )
-            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            tf = TaintFlow(
+                source=source, sink=None, 
+                path=[source], 
+                sanitized=False,
+                endpoint=self.current_endpoint
+                )
             self.taint_flows.append(tf)
-            self.ctx.register_flow(tf)
             return source
         return self.tainted.get(name) or self.ctx.globals.get(name)
     
@@ -198,7 +205,8 @@ class PythonVisitor(ast.NodeVisitor):
         # Check each parameter as well
         for param in param_names:
             if param in self.ctx.globals:
-                for tainted_origin in self.ctx.globals[param]:
+                endpoints = self.ctx.param_endpoint.get(param, [])
+                for j, tainted_origin in enumerate(self.ctx.globals[param]):
                     param_node = Source(
                         name=param,
                         file=self.filename,
@@ -217,11 +225,18 @@ class PythonVisitor(ast.NodeVisitor):
                             raw=tainted_origin.raw,
                         )
                     )
+
+                    endpoint = (
+                        self.ctx.endpoint_registry.get(node.name)
+                        or (endpoints[j] if j < len(endpoints) else None)
+                    )
+
                     tf = TaintFlow(
                         source=source,
                         sink=None,
                         path=[param_node],
                         sanitized=False,
+                        endpoint=endpoint
                     )
                     self.taint_flows.append(tf)
                     self.tainted[param] = param_node
@@ -299,7 +314,7 @@ class PythonVisitor(ast.NodeVisitor):
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
-                        endpoint=self.current_endpoint
+                        endpoint=f.endpoint
                     )
                     new_flows.append(new_tf)
         # Append all the new taint flows
