@@ -84,7 +84,7 @@ class TaintFlow:
     path: list[ASTNode] = field(default_factory=list)
     sanitized: bool = False
     severity: Severity = Severity.INFO
-    endpoint: str = "/" # the endpoint that this points to
+    endpoint: str | None = None # the endpoint that this points to
 
     # haha funny if statement move to __eq__ method
     def __eq__(self, other):
