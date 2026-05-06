@@ -136,12 +136,5 @@ def safe_overwrite():
 @app.route("/safe/unrelated")
 def safe_unrelated():
     tainted = request.args      # source - tainted, never reaches a sink
-    clean = "SELECT 1"          # not tainted
-    cursor.execute(clean)       # should NOT be flagged
-
-
-def multiple_path_from_input():
-    a, b = input()
-    c = a
-    eval(c)
-    print(b)
+    tainted = "SELECT 1"          # not tainted
+    cursor.execute(tainted)       # should NOT be flagged

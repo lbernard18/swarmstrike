@@ -12,10 +12,10 @@ def sqli_cursor():
 
 @app.route("/multi/file")
 def multi_file():
-    uid2 = request.args
-    do_funny_stuff(uid2)
+    user_id = request.args
+    do_funny_stuff(user_id)
 
 @app.route("/sanitized")
 def multi_file():
-    uid3 = request.args
-    sanitizer(uid3)
+    user_id = request.args
+    sanitizer(user_id)
