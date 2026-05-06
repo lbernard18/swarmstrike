@@ -71,6 +71,7 @@ class PythonVisitor(ast.NodeVisitor):
             if isinstance(node.func, ast.Attribute) and node.func.attr == "get":
                 if node.args and isinstance(node.args[0], ast.Constant):
                     param_name = node.args[0].value
+                    self.ctx.add_endpoint_param(self.current_endpoint, param_name)
 
             source = Source(
                 name=func_name, 
@@ -84,7 +85,9 @@ class PythonVisitor(ast.NodeVisitor):
                 source = source,
                 sink=None,
                 path = [source],
-                sanitized=False
+                sanitized=False,
+                endpoint=self.current_endpoint,
+                http_methods=self.current_methods
             )
             self.taint_flows.append(tf)
             self.ctx.register_flow(tf)
@@ -148,7 +151,14 @@ class PythonVisitor(ast.NodeVisitor):
                 language="python",
                 raw=node
             )
-            tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
+            tf = TaintFlow(
+                source=source, 
+                sink=None, 
+                path=[source], 
+                sanitized=False,
+                endpoint=self.current_endpoint,
+                http_methods=self.current_methods
+            )
             self.taint_flows.append(tf)
             self.ctx.register_flow(tf)
             return source
@@ -245,6 +255,8 @@ class PythonVisitor(ast.NodeVisitor):
                         sink=None,
                         path=[param_node],
                         sanitized=False,
+                        endpoint=self.current_endpoint,
+                        http_methods=self.current_methods
                     )
                     self.taint_flows.append(tf)
                     self.tainted[param] = param_node
@@ -297,6 +309,7 @@ class PythonVisitor(ast.NodeVisitor):
             param_name = None
             if isinstance(node.slice, ast.Constant):
                 param_name = str(node.slice.value)
+                self.ctx.add_endpoint_param(self.current_endpoint, param_name)
 
             source = Source(
                 name=name,
@@ -350,6 +363,7 @@ class PythonVisitor(ast.NodeVisitor):
                         source=f.source,
                         sink=new_sink,
                         path=new_path,
+                        sanitized=False,
                         endpoint=self.current_endpoint,
                         http_methods=self.current_methods
                     )

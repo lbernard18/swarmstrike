@@ -109,11 +109,29 @@ def main(target, config_path, show_effective_config,
     print(f"Static analysis complete. {len(report.findings)} potential flows found.")
     print(report)
 
+    print("\n--- Parameter Configuration ---")
+    print("Press Enter to keep the default value '1'")
+
+    default_values = {}
+
+    for endpoint in analyzer.pyctx.endpoint_params:
+        if endpoint is None:
+            continue
+
+        print(f"\n{endpoint}")
+        for val in analyzer.pyctx.endpoint_params[endpoint]:
+            user_input = input(f"   Value for '{val}' [default: 1]: ").strip()
+            if user_input:
+                default_values[val] = user_input
+            else:
+                default_values[val] = "1"
+
     # Sanity check if dynamic testing is possible
     if dynamic:
         start_engine(target_path)
         print("\n---------- Starting dynamic analysis... ----------")
-        dynamic_analyzer = PythonDynamicAnalyzer(port=5000)
+        #TODO : how to know if it is python or js ? For now on we assume it is python
+        dynamic_analyzer = PythonDynamicAnalyzer(port=5000, ctx=analyzer.pyctx, default_values=default_values)
         dynamic_analyzer.analyze([f.flow for f in report.findings])
         print("\n----------- Dynamic analysis complete. -----------\n")
 

@@ -9,6 +9,7 @@ class GlobalTaintContext:
         self.function_params: dict[str, list[str]] = {}
         self.flows: list[TaintFlow] = []
         self.endpoint_registry: dict[str, str] = {}
+        self.endpoint_params: dict[str, set[str]] = {}
 
     def register_flow(self, flow: TaintFlow):
         self.flows.append(flow)
@@ -20,6 +21,11 @@ class GlobalTaintContext:
 
     def register_endpoint(self, func_name: str, route: str):
         self.endpoint_registry[func_name] = route
+
+    def add_endpoint_param(self, route:str, param: str):
+        if route not in self.endpoint_params:
+            self.endpoint_params[route] = set()
+        self.endpoint_params[route].add(param)
 
     # For js, makes things easier
     def register_function_return(self, func_name: str, node: ASTNode):

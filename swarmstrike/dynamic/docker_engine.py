@@ -16,9 +16,9 @@ def get_client():
     global DOCKER_CLIENT
     try:
         DOCKER_CLIENT = docker.from_env()
-        print("Docker client initialized successfully")
+        print("\nDocker client initialized successfully")
     except Exception as e:
-        print(f"Warning: Could not connect to Docker: {e}")
+        print(f"\nWarning: Could not connect to Docker: {e}")
 
 def auto_stop_container(container_id, uptime):
     """Background thread to automatically stop container after uptime expires"""
@@ -193,7 +193,7 @@ def wait_for_port(port, timeout=30, interval=0.5):
 
 def start_engine(filepath, port=5000, compose_file = None):
     get_client()
-    print(filepath)
+    #print(filepath)
     container_id = start_container(filepath, port=port, compose_file=compose_file)
     print(f"Container reachable at localhost:{port}")
 
