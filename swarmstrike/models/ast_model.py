@@ -63,6 +63,7 @@ class Source(ASTNode):
 class Sink(ASTNode):
     nodeType: NodeType = field(default=NodeType.SINK, init=False)
     vuln_class: str = "unknown"
+    severity: Severity = Severity.INFO
 
     def to_dict(self) -> dict:
         return {**super().to_dict(), "vuln_class": self.vuln_class}
@@ -83,7 +84,6 @@ class TaintFlow:
     sink: Sink
     path: list[ASTNode] = field(default_factory=list)
     sanitized: bool = False
-    severity: Severity = Severity.INFO
     endpoint: str | None = None # the endpoint that this points to
 
     # haha funny if statement move to __eq__ method
@@ -132,7 +132,7 @@ class TaintFlow:
     
     def to_dict(self, rel=str) -> dict:
         return {
-            "severity":  self.severity.name,
+            "severity":  self.sink.severity.name,
             "sanitized": self.sanitized,
             "endpoint":  self.endpoint,
             "source":    {**self.source.to_dict(), "file": rel(self.source.file)},

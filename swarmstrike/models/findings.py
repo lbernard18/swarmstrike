@@ -40,17 +40,6 @@ class Finding:
 
 # Aggregated findings
 class Report:
-    # TODO: find better way to model this (maybe just add to vuln classes?)
-    VULN_SEVERITY: dict[str, Severity] = {
-        "rce":             Severity.CRITICAL,
-        "cmdi":            Severity.CRITICAL,
-        "sqli":            Severity.HIGH,
-        "ssti":            Severity.HIGH,
-        "path-traversal":  Severity.MEDIUM,
-        "deserialization": Severity.MEDIUM,
-        "xss":             Severity.MEDIUM,
-    }
-
     def __init__(self):
         self.findings = []
 
@@ -93,8 +82,7 @@ class Report:
             return
 
         # Add severity
-        severity = self.VULN_SEVERITY.get(flow.sink.vuln_class, Severity.INFO)
-        flow.severity = severity
+        severity = flow.sink.severity if flow.sink else Severity.INFO
         self.findings.append(Finding(flow=flow, severity=severity))
 
     # Forsee using multiple, lets do this here

@@ -14,6 +14,7 @@ import json
 from ..models.sources import PYTHON_SOURCES, JS_SOURCES
 from ..models.sinks import PYTHON_SINKS, JS_SINKS
 from ..models.sanitizers import PYTHON_SANITIZERS, JS_SANITIZERS
+from ..models.ast_model import Severity
 
 class ConfigError(Exception):
     """Raised when the CLI/config input is invalid."""
@@ -136,6 +137,25 @@ def build_effective_config(
     user_config = load_config_file(config_path)
 
     effective_config = _merge_dicts(DEFAULT_CONFIG, user_config)
+
+    # Get sinks and severity set up
+    for lang in ("python", "javascript"):
+        if lang in effective_config.get("sinks", {}):
+            sinks = {}
+            for name, value in effective_config["sinks"][lang].items():
+                if isinstance(value, tuple):
+                    sinks[name] = value
+                else:
+                    vuln_class, severity_name = value
+                    try:
+                        severity = Severity[severity_name.upper()]
+                    except KeyError:
+                        raise ConfigError(
+                            f"Unknown severity '{severity_name}' for sink '{name}'. "
+                            f"Valid values: {[s.name for s in Severity]}"
+                        )
+                    sinks[name] = (vuln_class, severity)
+            effective_config["sinks"][lang] = sinks
 
     # Store resolved paths so later stages do not need to re-parse input. 
     effective_config["target_path"] = str(resolved_target)

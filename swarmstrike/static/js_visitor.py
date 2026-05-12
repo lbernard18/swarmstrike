@@ -227,14 +227,15 @@ class JavascriptVisitor():
                 result_node = None
 
                 if func_name and func_name in self.sinks:
-                    vuln = self.sinks[func_name]
+                    vuln, severity = self.sinks[func_name]
                     result_node = Sink(
                         name=func_name,
                         file=self.filename,
                         lineNum=self.get_line_nb(node),
                         language="javascript",
                         raw=node,
-                        vuln_class=vuln
+                        vuln_class=vuln,
+                        severity = severity
                     )
                 elif func_name in self.sanitizers:
                     result_node = Sanitizer(
