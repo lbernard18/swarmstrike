@@ -110,10 +110,42 @@ def main(target, config_path, show_effective_config,
     # Run dynamic testing
     # Temp for now
     if dynamic:
-        # TODO: compose file config, port config.
-        start_engine(target_path)
+        unique_files = {f.flow.source.file for f in report.findings}
 
-    print(report)
+        print("\n----------- Starting dynamic analysis -----------\n")
+        for file_path in unique_files:
+            try: 
+                rel_file_path = file_path.relative_to(target_path.resolve())
+                print(f"\n--- Testing File: {file_path.name} ---")
+                
+                container_id = start_engine(
+                    filepath=str(target_path), 
+                    port=5000, 
+                    target_file=str(rel_file_path)
+                )
+
+                if not container_id:
+                    print("Could not create docker container, trying next file...")
+                    continue
+                
+                relevant_flows = [f.flow for f in report.findings if f.flow.source.file == file_path]
+                
+                dynamic_analyzer = PythonDynamicAnalyzer(
+                    port=5000, 
+                    ctx=analyzer.pyctx, 
+                    default_values=default_values
+                )
+                dynamic_analyzer.analyze(relevant_flows)
+            
+            except Exception as e:
+                print(f"Error processing {file_path}: {e}")
+                container_id = None
+            
+            finally:
+                if container_id:
+                    stop_container(container_id)
+        
+        print("\n----------- Dynamic analysis complete -----------\n")
 
 
     # Save and return results
