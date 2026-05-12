@@ -45,29 +45,32 @@ class PythonDynamicAnalyzer:
             for payload in payloads:
                 parameters = query_data.copy()
                 parameters[target_param] = payload
-                print(f"Using params {parameters}")
+                print(f"\n-> Payload: '{payload}'")
+                print(f"-> Params: '{parameters}'")
+
                 for method in flow.http_methods:
-                    print(f"Testing HTTP method: {method}")
+                    print(f"    Testing HTTP method: {method}")
 
                     try:
                         match method:
-                            case "GET":
-                                print(f"[   ] Testing payload: '{payload}'")
-                                
+                            case "GET":                                
                                 params = urllib.parse.urlencode(parameters)
                                 
                                 full_url = f"{target_url}?{params}"
                                 req = urllib.request.Request(full_url, method='GET')
 
                                 with urllib.request.urlopen(req, timeout=5) as response:
+                                    body = response.read().decode('utf-8')
                                     print("App survived")
+                                    print(f"Got response : {body}")
 
                             case "POST":
-                                print(f"\n[   ] Testing payload: {payload}")
                                 data = urllib.parse.urlencode(parameters).encode('utf-8')
                                 req = urllib.request.Request(target_url, data=data, method='POST')
                                 with urllib.request.urlopen(req, timeout=5) as response:
+                                    body = response.read().decode('utf-8')
                                     print("App survived")
+                                    print(f"Got response : {body}")
 
                             case _:
                                 print(f"HTTP method {method} cannot be tsted yet")
