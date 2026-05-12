@@ -218,7 +218,7 @@ class JavascriptVisitor():
                     path=[source],
                     sanitized=False
                 )
-                self.ctx.register_flow(tf)
+                self.taint_flows.append(tf)
                 return source
 
         for i, arg in enumerate(node.arguments):
@@ -227,14 +227,15 @@ class JavascriptVisitor():
                 result_node = None
 
                 if func_name and func_name in self.sinks:
-                    vuln = self.sinks[func_name]
+                    vuln, severity = self.sinks[func_name]
                     result_node = Sink(
                         name=func_name,
                         file=self.filename,
                         lineNum=self.get_line_nb(node),
                         language="javascript",
                         raw=node,
-                        vuln_class=vuln
+                        vuln_class=vuln,
+                        severity = severity
                     )
                 elif func_name in self.sanitizers:
                     result_node = Sanitizer(
@@ -294,7 +295,6 @@ class JavascriptVisitor():
                 sanitized=False
             )
             self.taint_flows.append(tf)
-            self.ctx.register_flow(tf)
             return source
         
         # Check prefixes: "req.query.cmd" should match "req.query"
@@ -312,7 +312,6 @@ class JavascriptVisitor():
                     )
                     tf = TaintFlow(source=source, sink=None, path=[source], sanitized=False)
                     self.taint_flows.append(tf)
-                    self.ctx.register_flow(tf)
                     return source
 
         return self.visit(node.object)

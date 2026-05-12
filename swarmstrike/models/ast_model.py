@@ -63,6 +63,7 @@ class Source(ASTNode):
 class Sink(ASTNode):
     nodeType: NodeType = field(default=NodeType.SINK, init=False)
     vuln_class: str = "unknown"
+    severity: Severity = Severity.INFO
 
     def to_dict(self) -> dict:
         return {**super().to_dict(), "vuln_class": self.vuln_class}
@@ -83,8 +84,7 @@ class TaintFlow:
     sink: Sink
     path: list[ASTNode] = field(default_factory=list)
     sanitized: bool = False
-    severity: Severity = Severity.INFO
-    endpoint: str = "/" # the endpoint that this points to
+    endpoint: str | None = None # the endpoint that this points to
 
     # haha funny if statement move to __eq__ method
     def __eq__(self, other):
@@ -100,6 +100,15 @@ class TaintFlow:
             all(a.file == b.file and a.lineNum == b.lineNum
                 for a, b in zip(self.path, other.path))
         )
+    
+    def __hash__(self):
+        return hash((
+            self.source.file,
+            self.source.lineNum,
+            self.sink.file if self.sink is not None else None,
+            self.sink.lineNum if self.sink is not None else None,
+            tuple((n.file, n.lineNum) for n in self.path),
+        ))
 
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:
@@ -123,7 +132,7 @@ class TaintFlow:
     
     def to_dict(self, rel=str) -> dict:
         return {
-            "severity":  self.severity.name,
+            "severity":  self.sink.severity.name,
             "sanitized": self.sanitized,
             "endpoint":  self.endpoint,
             "source":    {**self.source.to_dict(), "file": rel(self.source.file)},

@@ -41,7 +41,7 @@ from swarmstrike.crypto.sig_verif import verify_Signature
     "-d",
     "--dynamic",
     required=False,
-    default=False,
+    is_flag=True,
     help="If we want to run the dynamic testing engine"
 )
 @click.option(
@@ -112,7 +112,8 @@ def main(target, config_path, show_effective_config,
     if dynamic:
         # TODO: compose file config, port config.
         start_engine(target_path)
-        return
+
+    print(report)
 
 
     # Save and return results

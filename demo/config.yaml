@@ -1,0 +1,3 @@
+sinks:
+  python:
+    yomama: [test, CRITICAL]
