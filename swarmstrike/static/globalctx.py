@@ -11,13 +11,16 @@ class GlobalTaintContext:
         self.endpoint_registry: dict[str, str] = {}
         self.endpoint_params: dict[str, set[str]] = {}
 
-    def register_flow(self, flow: TaintFlow):
-        self.flows.append(flow)
 
-    def add_global(self, name: str, node: ASTNode):
+    def add_global(self, name: str, node: ASTNode) -> bool:
         if name not in self.globals:
             self.globals[name] = []
+        # Deduplicate by file and line
+        for existing in self.globals[name]:
+            if existing.file == node.file and existing.lineNum == node.lineNum:
+                return False  # already exists
         self.globals[name].append(node)
+        return True
 
     def register_endpoint(self, func_name: str, route: str):
         self.endpoint_registry[func_name] = route

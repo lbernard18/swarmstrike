@@ -67,6 +67,7 @@ class Source(ASTNode):
 class Sink(ASTNode):
     nodeType: NodeType = field(default=NodeType.SINK, init=False)
     vuln_class: str = "unknown"
+    severity: Severity = Severity.INFO
 
     def to_dict(self) -> dict:
         return {**super().to_dict(), "vuln_class": self.vuln_class}
@@ -105,6 +106,15 @@ class TaintFlow:
             all(a.file == b.file and a.lineNum == b.lineNum
                 for a, b in zip(self.path, other.path))
         )
+    
+    def __hash__(self):
+        return hash((
+            self.source.file,
+            self.source.lineNum,
+            self.sink.file if self.sink is not None else None,
+            self.sink.lineNum if self.sink is not None else None,
+            tuple((n.file, n.lineNum) for n in self.path),
+        ))
 
     # Sanity check if theres a source and sink
     def is_complete(self) -> bool:
@@ -128,7 +138,7 @@ class TaintFlow:
     
     def to_dict(self, rel=str) -> dict:
         return {
-            "severity":  self.severity.name,
+            "severity":  self.sink.severity.name,
             "sanitized": self.sanitized,
             "endpoint":  self.endpoint,
             "http_methods": self.http_methods,
