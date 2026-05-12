@@ -95,8 +95,8 @@ def main(target, config_path, show_effective_config,
         return
 
     # TODO: Make this path specified in the config.
-    # if not verify_Signature(target_path):
-    #     raise click.ClickException("Signature verification failed.")
+    if not verify_Signature(target_path):
+        raise click.ClickException("Signature verification failed.")
 
 
     # Run flow, return all potential sinks
