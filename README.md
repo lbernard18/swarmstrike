@@ -12,3 +12,5 @@
 **Run:**
 - Generate manifest: `clear && dist/swarmstrike_yourCompanyId -m path/to/private_key.pem yourCompanyId` (creates `.manifest.json` - move it to your target before the next step)
 - Run on target: `clear && dist/swarmstrike_yourCompanyId -t path/to/target`
+
+**Note:** Make sure to download Docker Destop and that the engine is running to test dynamic analysis.
