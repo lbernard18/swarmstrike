@@ -19,7 +19,7 @@ def index():
 
     try:
         idx = int(request.args.get("idx", 0))
-        if idx >= len(reports):
+        if not (0 <= idx < len(reports)):
             return redirect("/")
     except ValueError:
         idx = 0

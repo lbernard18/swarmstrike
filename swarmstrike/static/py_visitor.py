@@ -88,13 +88,15 @@ class PythonVisitor(ast.NodeVisitor):
             tainted_origin = self.visit(arg)
             if tainted_origin:
                 if func_name in self.sinks:
+                    vuln_class, severity = self.sinks[func_name]
                     result_node = Sink(
                         name=func_name,
                         file=self.filename,
                         lineNum=node.lineno,
                         language="python",
                         raw=node,
-                        vuln_class=self.sinks[func_name]
+                        vuln_class=vuln_class,
+                        severity=severity,
                     )
                 elif func_name in self.sanitizers:
                     result_node = Sanitizer(
