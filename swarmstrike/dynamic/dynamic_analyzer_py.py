@@ -29,7 +29,7 @@ class PythonDynamicAnalyzer:
                 continue
 
             if (flow.endpoint == "/" or flow.endpoint == None):
-                print(f"\nSkipping flow with no endpoint from : {flow.source} to {flow.sink}")
+                print(f"\nSkipping flow with no endpoint from : \n {flow.source} \n  | \n \|/ \n {flow.sink} \n")
                 continue
 
             target_url = f"{url}{flow.endpoint}"
@@ -77,11 +77,11 @@ class PythonDynamicAnalyzer:
 
                     except urllib.error.HTTPError as e: 
                         if e.code >= 500:
-                            print(f"/!\Server crashed/errored (HTTP {e.code}) with payload!")
+                            print(f" * Server crashed/errored (HTTP {e.code}) with payload!")
                         else:
-                            print(f"/!\Server rejected payload safely (HTTP {e.code})")
+                            print(f" * Server rejected payload safely (HTTP {e.code})")
                     except Exception as e:
-                        print(f" * Connection dropped or timed out! {e}")
+                        print(f"/!\ Connection dropped or timed out! {e}")
 #                try:
 #                    print(f"\n[   ] Testing payload: {payload}")
 #                    

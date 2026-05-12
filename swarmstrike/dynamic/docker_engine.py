@@ -9,7 +9,7 @@ import subprocess
 
 DOCKER_CLIENT = None    # Docker client
 active_containers = {}  # Note all active containers
-UPTIME = 30             # number of s container is up by (TODO: Maybe change this)
+UPTIME = 60             # number of s container is up by (TODO: Maybe change this)
 
 # Get docker client
 def get_client():
@@ -34,7 +34,7 @@ def auto_stop_container(container_id, uptime):
             print(f"Error auto-stopping container {container_id}: {e}")
 
 
-def start_container(directory, port, compose_file):
+def start_container(directory, port, compose_file=None, target_file=None):
     """
     Run a container from that filepath
     filepath has the compose/docker file the dev wants to run
@@ -44,15 +44,42 @@ def start_container(directory, port, compose_file):
     if not DOCKER_CLIENT:
         raise Exception("Docker client is not available")
 
-    # Setup things needed
-    project_name = f"dynamic-tester-{port}"
+    # Setup things needed and add a random number to name to avoid conflicts 
+    project_name = f"dynamic-tester-{port}-{random.randint(1000, 9999)}"
 
     # Validate file:
     resolved = Path(directory).resolve()
+
     if not resolved.exists():
         raise ValueError(f"Path does not exist: {directory}")
-
-    if compose_file:
+    
+    #If the user passed a file path insteal of a directory, take parent directory instead
+    if resolved.is_file():
+        resolved = resolved.parent
+    
+    #We start the container for one file at a time
+    if target_file:
+        try:
+            #module_name = Path(target_file).stem
+            
+            container = DOCKER_CLIENT.containers.run(
+                "python:3.11-slim",
+                command=f"sh -c 'pip install flask flask-cors && python -m flask --app {target_file} run --host=0.0.0.0 --port=5000'",
+                detach=True,
+                name=project_name,
+                ports={f"5000/tcp": ("127.0.0.1", port)},
+                environment={"FLASK_RUN_HOST": "0.0.0.0"},
+                volumes={str(resolved): {'bind': '/app', 'mode': 'ro'}},
+                working_dir="/app",
+                remove=True
+            )
+            container_id = project_name
+            print(f"Session started for {target_file} on port {port}")
+        except Exception as e:
+            print(f"Error starting container: {e}")
+            return None
+    
+    elif compose_file:
         resolved = Path(compose_file).resolve()
         if not resolved.exists():
             raise ValueError(f"Path does not exist: {compose_file}")
@@ -127,7 +154,7 @@ def start_container(directory, port, compose_file):
         timer_thread = threading.Thread(
             target=auto_stop_container,
             args=(container_id, UPTIME),
-            daemon=False
+            daemon=True
         )
         timer_thread.start()
 
@@ -136,6 +163,9 @@ def start_container(directory, port, compose_file):
 
 def stop_container(container_id):
     """Stop and remove a running container"""
+    if not container_id:
+        return
+    
     global DOCKER_CLIENT
     if not DOCKER_CLIENT:
         raise Exception("Docker client is not available")
@@ -191,29 +221,44 @@ def wait_for_port(port, timeout=30, interval=0.5):
             time.sleep(interval)
     return False
 
-def start_engine(filepath, port=5000, compose_file = None):
+def start_engine(filepath, port=5000, target_file=None):
     get_client()
-    #print(filepath)
-    container_id = start_container(filepath, port=port, compose_file=compose_file)
-    print(f"Container reachable at localhost:{port}")
 
+    if target_file:
+        container_id = start_container(filepath, port=port, target_file=target_file)
+    else:
+        compose_path = Path(filepath) / "compose.yaml"
+        if not compose_path.exists():
+            compose_path = Path(filepath) / "docker-compose.yml"
+
+        if compose_path.exists():
+            container_id = start_container(filepath, port=port, compose_file=str(compose_path))
+        else:
+            container_id = start_container(filepath, port=port)
+
+    if not container_id:
+        return None
+    
+    print(f"Container reachable at localhost:{port}")
     print(f"Waiting for port {port} to be ready...")
-    if not wait_for_port(port, timeout=30):
+
+    if not wait_for_port(port, timeout=60):
         print(f"Timed out waiting for container on port {port} — stopping")
         stop_container(container_id)
         return
 
     print("Giving Flask a second to boot...")
     time.sleep(3)
-
     print(f"Port {port} is up, running")
-    try:
-        import urllib.request
-        url = f"http://127.0.0.1:{port}/test"
-        with urllib.request.urlopen(url, timeout=5) as response:
-            body = response.read().decode()
-            print(body)
-    except AssertionError as e:
-        print(f"Test failed: {e}")
-    except Exception as e:
-        print(f"Could not reach {url} : {e}")
+    # try:
+    #     import urllib.request
+    #     url = f"http://127.0.0.1:{port}/test"
+    #     with urllib.request.urlopen(url, timeout=5) as response:
+    #         body = response.read().decode()
+    #         print(body)
+    # except AssertionError as e:
+    #     print(f"Test failed: {e}")
+    # except Exception as e:
+    #     print(f"Could not reach {url} : {e}")
+
+    return container_id
