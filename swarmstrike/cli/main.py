@@ -9,9 +9,10 @@ from swarmstrike.dynamic.docker_engine import start_engine
 from swarmstrike.frontend.frontend import start_frontend
 from swarmstrike.dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
 
+
 # # Crypto utils
-from swarmstrike.crypto.manifest_gen import create_manifest
-from swarmstrike.crypto.sig_verif import verify_Signature
+from ..crypto.manifest_gen import create_manifest
+from ..crypto.sig_verif import verify_Signature
 
 # The main command
 @click.command()
@@ -99,17 +100,34 @@ def main(target, config_path, show_effective_config,
     if not verify_Signature(target_path):
         raise click.ClickException("Signature verification failed.")
 
+    print("\n---------- Starting static analysis...  ----------")
 
     # Run flow, return all potential sinks
     analyzer = Analyzer(effective_config)
     report  = analyzer.analyze(target_path)
     reports = [report.to_dict(target_path)]
 
+    print(f"Static analysis complete. {len(report.findings)} potential flows found.")
+    print(report)
+
+    print("\n--- Parameter Configuration ---")
+    print("Press Enter to keep the default value '1'")
+
+    default_values = {}
+
+    for endpoint in analyzer.pyctx.endpoint_params:
+        if endpoint is None:
+            continue
+
+        print(f"\n{endpoint}")
+        for val in analyzer.pyctx.endpoint_params[endpoint]:
+            user_input = input(f"   Value for '{val}' [default: 1]: ").strip()
+            if user_input:
+                default_values[val] = user_input
+            else:
+                default_values[val] = "1"
+
     # Sanity check if dynamic testing is possible
-
-
-    # Run dynamic testing
-    # Temp for now
     if dynamic:
         unique_files = {f.flow.source.file for f in report.findings}
 

@@ -16,9 +16,9 @@ def get_client():
     global DOCKER_CLIENT
     try:
         DOCKER_CLIENT = docker.from_env()
-        print("Docker client initialized successfully")
+        print("\nDocker client initialized successfully")
     except Exception as e:
-        print(f"Warning: Could not connect to Docker: {e}")
+        print(f"\nWarning: Could not connect to Docker: {e}")
 
 def auto_stop_container(container_id, uptime):
     """Background thread to automatically stop container after uptime expires"""
@@ -115,13 +115,13 @@ def start_container(directory, port, compose_file=None, target_file=None):
     else:
         try:
             # Dockerfile, build and run normally
-            image, build_logs = DOCKER_CLIENT.images.build(path=str(directory), tag=project_name, rm=True)
+            image, build_logs = DOCKER_CLIENT.images.build(path=str(directory), tag=project_name, rm=True, nocache=True)
             container = DOCKER_CLIENT.containers.run(
                 project_name,
                 detach=True,
                 name=project_name,
                 network="bridge",
-                remove=False,
+                remove=True,
                 dns=["0.0.0.0"],
                 dns_search=[],
                 # Bind only to localhost so the port is not reachable
@@ -196,7 +196,7 @@ def stop_container(container_id):
         try:
             container = DOCKER_CLIENT.containers.get(container_id)
             container.stop()
-            container.remove()
+            #container.remove()
             print(f"Stopped and removed container {container_id}")
         except docker.errors.NotFound:
             print(f"Container {container_id} not found (may have already been removed)")
