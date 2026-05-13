@@ -55,12 +55,14 @@ COMPANY_ID = "{args.company}"
     with open(config_file, "w") as f:
         f.write(config_content)
 
-    entrypoint = os.path.join("swarmstrike", "cli", "main.py")
+    entrypoint = "run.py"
 
     pyarmor_cmd = [
         "pyarmor", "gen",
         "--pack", "onefile",
         "-r",
+        "--exclude", "swarmstrike/dynamic/.venv",
+        "--exclude", ".venv",
         entrypoint
     ]
 
@@ -72,7 +74,7 @@ COMPANY_ID = "{args.company}"
         sys.exit(1)
 
     binary_ext = ".exe" if os.name == "nt" else ""
-    default_output = os.path.join("dist", f"main{binary_ext}")
+    default_output = os.path.join("dist", f"run{binary_ext}")
     final_output = os.path.join("dist", f"swarmstrike_{args.company}{binary_ext}")
 
     if os.path.exists(default_output):

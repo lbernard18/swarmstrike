@@ -2,16 +2,16 @@
 import json
 import click
 from pathlib import Path
-from ..static.analyzer import Analyzer
-from ..models.findings import Report
-from ..config.loader import build_effective_config, ConfigError, load_reports
-from ..dynamic.docker_engine import *
-from ..dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
-from ..frontend.frontend import start_frontend
+from swarmstrike.static.analyzer import Analyzer
+from swarmstrike.models.findings import Report
+from swarmstrike.config.loader import build_effective_config, ConfigError, load_reports
+from swarmstrike.dynamic.docker_engine import *
+from swarmstrike.dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
+from swarmstrike.frontend.frontend import start_frontend
 
 # # Crypto utils
-from ..crypto.manifest_gen import create_manifest
-from ..crypto.sig_verif import verify_Signature
+from swarmstrike.crypto.manifest_gen import create_manifest
+from swarmstrike.crypto.sig_verif import verify_Signature
 
 # The main command
 @click.command()

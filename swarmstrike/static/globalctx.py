@@ -11,6 +11,8 @@ class GlobalTaintContext:
         self.endpoint_registry: dict[str, str] = {}
         self.endpoint_params: dict[str, set[str]] = {}
 
+    def register_flow(self, flow: TaintFlow):
+        self.flows.append(flow)
 
     def add_global(self, name: str, node: ASTNode) -> bool:
         if name not in self.globals:
