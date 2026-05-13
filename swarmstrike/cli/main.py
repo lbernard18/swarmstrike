@@ -7,6 +7,7 @@ from swarmstrike.static.analyzer import Analyzer
 from swarmstrike.config.loader import build_effective_config, ConfigError, load_reports
 from swarmstrike.dynamic.docker_engine import start_engine
 from swarmstrike.frontend.frontend import start_frontend
+from swarmstrike.dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
 
 # # Crypto utils
 from swarmstrike.crypto.manifest_gen import create_manifest

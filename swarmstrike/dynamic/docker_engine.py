@@ -223,12 +223,6 @@ def wait_for_port(port, timeout=30, interval=0.5):
 
 def start_engine(filepath, port=5000, target_file=None):
     get_client()
-<<<<<<< HEAD
-    print(filepath)
-    container_id = start_container(filepath, port=port, compose_file=compose_file)
-    print(f"Container reachable at localhost:{port}")
-=======
->>>>>>> 8a81f38 (First version of multiple docker containters per file working.)
 
     if target_file:
         container_id = start_container(filepath, port=port, target_file=target_file)
@@ -253,19 +247,6 @@ def start_engine(filepath, port=5000, target_file=None):
         stop_container(container_id)
         return
 
-<<<<<<< HEAD
-    print(f"Port {port} is up, running /test...")
-    try:
-        import urllib.request
-        url = f"http://127.0.0.1:{port}/test"
-        with urllib.request.urlopen(url, timeout=5) as response:
-            body = response.read().decode()
-            print(body)
-    except AssertionError as e:
-        print(f"Test failed: {e}")
-    except Exception as e:
-        print(f"Could not reach /test endpoint: {e}")
-=======
     print("Giving Flask a second to boot...")
     time.sleep(3)
     print(f"Port {port} is up, running")
@@ -281,4 +262,3 @@ def start_engine(filepath, port=5000, target_file=None):
     #     print(f"Could not reach {url} : {e}")
 
     return container_id
->>>>>>> 8a81f38 (First version of multiple docker containters per file working.)
