@@ -40,8 +40,16 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "enabled": True,
     },
     "output_dir": "./output/",
-    "import_results": "./output/"
+    "import_results": "./output/",
+    "dynamic_testing": {
+        "enabled": True,
+        "compose_file": None,
+        "port": None,
+    },
+    "webapp_port": 7777,
 }
+
+effective_config = {}
 
 def _merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     """
@@ -80,6 +88,23 @@ def _resolve_local_path(path_str: str) -> Path:
         raise ConfigError(f"Path does not exist: {path}")
     
     return path
+
+def save_config(config_path, config):
+    # Saves config to config_path.yaml
+    path = Path(config_path).expanduser().resolve()
+    save_data = {
+        k: v for k, v in config.items()
+        if k not in ("target_path", "config_path")
+    }
+    for lang in ("python", "javascript"):
+        if lang in save_data.get("sinks", {}):
+            save_data["sinks"][lang] = {
+                name: [vuln_class, severity.name] if isinstance(severity, Severity) else [vuln_class, severity]
+                for name, (vuln_class, severity) in save_data["sinks"][lang].items()
+            }
+
+    with path.open("w", encoding="utf-8") as f:
+        yaml.dump(save_data, f, default_flow_style=False, allow_unicode=True)
 
 
 def load_config_file(config_path:str | None) -> dict[str, Any]:
@@ -161,7 +186,7 @@ def build_effective_config(
     effective_config["target_path"] = str(resolved_target)
     effective_config["config_path"] = (
         str(_resolve_local_path(config_path)) if config_path else None
-    )
+    ) 
 
     return effective_config
 

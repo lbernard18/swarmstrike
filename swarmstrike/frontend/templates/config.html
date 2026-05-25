@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SwarmStrike -- Config Editor</title>
+</head>
+<body>
+
+<h2>SwarmStrike -- Config Editor</h2>
+
+<p><a href="/">Back to Reports</a></p>
+
+<p>Edit the effective configuration below.</p>
+
+<hr>
+
+<!-- ── Dynamic Testing ── -->
+<h3>Dynamic Testing</h3>
+<table border="0" cellpadding="4">
+  <tr>
+    <td><label><input type="checkbox" id="dynamic_enabled"> Enabled</label></td>
+  </tr>
+  <tr>
+    <td><label for="compose_file">Compose file path</label></td>
+    <td><input type="text" id="compose_file" size="40" placeholder="e.g. ./docker-compose.yml"></td>
+  </tr>
+  <tr>
+    <td><label for="dynamic_port">Target app port</label></td>
+    <td><input type="number" id="dynamic_port" size="10" placeholder="e.g. 8080"></td>
+  </tr>
+</table>
+
+<!-- ── Frontend ── -->
+<h3>Frontend</h3>
+<table border="0" cellpadding="4">
+  <tr>
+    <td><label for="webapp_port">Web UI port</label></td>
+    <td><input type="number" id="webapp_port" size="10" placeholder="7777"></td>
+    <td><small>Takes effect on next run.</small></td>
+  </tr>
+</table>
+
+<!-- ── Paths ── -->
+<h3>Paths</h3>
+<table border="0" cellpadding="4">
+  <tr>
+    <td><label for="output_dir">Output directory</label></td>
+    <td><input type="text" id="output_dir" size="40"></td>
+    <td><small>Directory to save results to.</small></td>
+  </tr>
+  <tr>
+    <td><label for="import_results">Import results directory</label></td>
+    <td><input type="text" id="import_results" size="40"></td>
+    <td><small>Directory to load previous runs from.</small></td>
+  </tr>
+</table>
+
+<!-- ── Sources ── -->
+<h3>Sources</h3>
+<p><small>
+  Functions considered unsafe/user-controlled. One entry per line.<br>
+  Format: <code>function_name: description</code>
+</small></p>
+<table border="0" cellpadding="4">
+  <tr>
+    <td valign="top"><label for="sources_python">Python</label></td>
+    <td><textarea id="sources_python" rows="6" cols="60" placeholder="input: user-supplied form input"></textarea></td>
+  </tr>
+  <tr>
+    <td valign="top"><label for="sources_js">JavaScript</label></td>
+    <td><textarea id="sources_js" rows="6" cols="60" placeholder="req.body: express request body"></textarea></td>
+  </tr>
+</table>
+
+<!-- ── Sinks ── -->
+<h3>Sinks</h3>
+<p><small>
+  Functions that execute or persist data. One entry per line.<br>
+  Format: <code>function_name: vuln_class, SEVERITY</code><br>
+  Severity values: <code>INFO</code> <code>LOW</code> <code>MEDIUM</code> <code>HIGH</code> <code>CRITICAL</code>
+</small></p>
+<table border="0" cellpadding="4">
+  <tr>
+    <td valign="top"><label for="sinks_python">Python</label></td>
+    <td><textarea id="sinks_python" rows="8" cols="60" placeholder="exec: code_injection, CRITICAL"></textarea></td>
+  </tr>
+  <tr>
+    <td valign="top"><label for="sinks_js">JavaScript</label></td>
+    <td><textarea id="sinks_js" rows="8" cols="60" placeholder="eval: code_injection, CRITICAL"></textarea></td>
+  </tr>
+</table>
+
+<!-- ── Sanitizers ── -->
+<h3>Sanitizers</h3>
+<p><small>
+  Functions that make data safe. Map each source to one or more sanitizer functions.<br>
+  Format: <code>source_function: sanitizer1, sanitizer2</code>
+</small></p>
+<table border="0" cellpadding="4">
+  <tr>
+    <td valign="top"><label for="sanitizers_python">Python</label></td>
+    <td><textarea id="sanitizers_python" rows="5" cols="60" placeholder="input: escape_html, strip_sql"></textarea></td>
+  </tr>
+  <tr>
+    <td valign="top"><label for="sanitizers_js">JavaScript</label></td>
+    <td><textarea id="sanitizers_js" rows="5" cols="60" placeholder="req.body: sanitize, validate"></textarea></td>
+  </tr>
+</table>
+
+<!-- ── Flow Detection Rules ── -->
+<h3>Flow Detection Rules</h3>
+<p><small>
+  Additional detection rules. One entry per line.<br>
+  Format: <code>key: value</code>
+</small></p>
+<textarea id="flow_rules" rows="6" cols="60" placeholder="some_rule: some_value"></textarea>
+
+<!-- ── Save ── -->
+<hr>
+<h3>Save Config</h3>
+<table border="0" cellpadding="4">
+  <tr>
+    <td><label for="config_path">Config file path</label></td>
+    <td><input type="text" id="config_path" size="40" placeholder="No config file loaded"></td>
+    <td><button onclick="saveToPath()">Save to this path</button></td>
+  </tr>
+  <tr>
+    <td></td>
+    <td></td>
+    <td><button onclick="saveAsDownload()">Save as new file</button></td>
+  </tr>
+</table>
+<p id="status"></p>
+
+<script>
+const CONFIG = {{ config | tojson }};
+
+// ── Deserialize: config -> textarea text ──────────────────────────────────
+
+function sourcesToLines(obj) {
+  // obj is either a dict {name: description} or a list [name, ...]
+  if (!obj) return "";
+  if (Array.isArray(obj)) return obj.join("\n");
+  return Object.entries(obj).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+function sinksToLines(obj) {
+  // obj is either a dict {name: [vuln_class, severity]} or legacy list
+  if (!obj) return "";
+  if (Array.isArray(obj)) return obj.join("\n");
+  return Object.entries(obj).map(([k, v]) => {
+    if (Array.isArray(v)) return `${k}: ${v.join(", ")}`;
+    return `${k}: ${v}`;
+  }).join("\n");
+}
+
+function sanitizersToLines(obj) {
+  // obj is a dict {source: [sanitizer1, sanitizer2]}
+  if (!obj) return "";
+  if (Array.isArray(obj)) return obj.join("\n");
+  return Object.entries(obj).map(([k, v]) => {
+    const fns = Array.isArray(v) ? v.join(", ") : v;
+    return `${k}: ${fns}`;
+  }).join("\n");
+}
+
+function flowRulesToLines(obj) {
+  // obj is a dict {key: value} or a list
+  if (!obj) return "";
+  if (Array.isArray(obj)) return obj.length ? JSON.stringify(obj, null, 2) : "";
+  return Object.entries(obj).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+// ── Serialize: textarea text -> config ────────────────────────────────────
+
+function linesToSourceDict(text) {
+  const out = {};
+  for (const line of text.split("\n")) {
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const name = line.slice(0, colon).trim();
+    const desc = line.slice(colon + 1).trim();
+    if (name) out[name] = desc;
+  }
+  return out;
+}
+
+function linesToSinkDict(text) {
+  const out = {};
+  for (const line of text.split("\n")) {
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const name  = line.slice(0, colon).trim();
+    const rest  = line.slice(colon + 1).trim();
+    const parts = rest.split(",").map(p => p.trim()).filter(Boolean);
+    if (name) out[name] = parts; // [vuln_class, SEVERITY]
+  }
+  return out;
+}
+
+function linesToSanitizerDict(text) {
+  const out = {};
+  for (const line of text.split("\n")) {
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const source = line.slice(0, colon).trim();
+    const fns    = line.slice(colon + 1).split(",").map(p => p.trim()).filter(Boolean);
+    if (source) out[source] = fns;
+  }
+  return out;
+}
+
+function linesToFlowRules(text) {
+  const out = {};
+  for (const line of text.split("\n")) {
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const key = line.slice(0, colon).trim();
+    const val = line.slice(colon + 1).trim();
+    if (key) out[key] = val;
+  }
+  return out;
+}
+
+// ── Populate form ─────────────────────────────────────────────────────────
+
+function resetToLoaded() {
+  const c = CONFIG;
+  document.getElementById("dynamic_enabled").checked = c.dynamic_testing?.enabled ?? true;
+  document.getElementById("compose_file").value      = c.dynamic_testing?.compose_file ?? "";
+  document.getElementById("dynamic_port").value      = c.dynamic_testing?.port ?? "";
+  document.getElementById("webapp_port").value       = c.webapp_port ?? 7777;
+  document.getElementById("output_dir").value        = c.output_dir ?? "./output/";
+  document.getElementById("import_results").value    = c.import_results ?? "./output/";
+  document.getElementById("sources_python").value    = sourcesToLines(c.sources?.python);
+  document.getElementById("sources_js").value        = sourcesToLines(c.sources?.javascript);
+  document.getElementById("sinks_python").value      = sinksToLines(c.sinks?.python);
+  document.getElementById("sinks_js").value          = sinksToLines(c.sinks?.javascript);
+  document.getElementById("sanitizers_python").value = sanitizersToLines(c.sanitizers?.python);
+  document.getElementById("sanitizers_js").value     = sanitizersToLines(c.sanitizers?.javascript);
+  document.getElementById("flow_rules").value        = flowRulesToLines(c.flow_detection_rules);
+  document.getElementById("config_path").value       = c.config_path ?? "";
+}
+
+// ── Build config from form ────────────────────────────────────────────────
+
+function buildConfig() {
+  return {
+    dynamic_testing: {
+      enabled:      document.getElementById("dynamic_enabled").checked,
+      compose_file: document.getElementById("compose_file").value.trim() || null,
+      port:         document.getElementById("dynamic_port").value ? Number(document.getElementById("dynamic_port").value) : null,
+    },
+    webapp_port:          Number(document.getElementById("webapp_port").value) || 7777,
+    output_dir:           document.getElementById("output_dir").value.trim(),
+    import_results:       document.getElementById("import_results").value.trim(),
+    sources: {
+      python:     linesToSourceDict(document.getElementById("sources_python").value),
+      javascript: linesToSourceDict(document.getElementById("sources_js").value),
+    },
+    sinks: {
+      python:     linesToSinkDict(document.getElementById("sinks_python").value),
+      javascript: linesToSinkDict(document.getElementById("sinks_js").value),
+    },
+    sanitizers: {
+      python:     linesToSanitizerDict(document.getElementById("sanitizers_python").value),
+      javascript: linesToSanitizerDict(document.getElementById("sanitizers_js").value),
+    },
+    flow_detection_rules: linesToFlowRules(document.getElementById("flow_rules").value),
+  };
+}
+
+// ── Save ──────────────────────────────────────────────────────────────────
+
+async function saveToPath() {
+  const config_path = document.getElementById("config_path").value.trim();
+  const status = document.getElementById("status");
+
+  if (!config_path) {
+    status.textContent = "Error: no config path set. Use 'Save as new file' instead.";
+    return;
+  }
+
+  status.textContent = "Saving...";
+  try {
+    const res  = await fetch("/config/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ config_path, config: buildConfig() }),
+    });
+    const json = await res.json();
+    status.textContent = json.ok ? `Saved to ${json.saved_to}` : `Error: ${json.error}`;
+  } catch(e) {
+    status.textContent = `Network error: ${e}`;
+  }
+}
+
+function saveAsDownload() {
+  const status = document.getElementById("status");
+  status.textContent = "Preparing download...";
+
+  fetch("/config/download", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ config: buildConfig() }),
+  })
+  .then(res => {
+    if (!res.ok) return res.json().then(j => { throw new Error(j.error); });
+    return res.blob();
+  })
+  .then(blob => {
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = "swarmstrike.yaml";
+    a.click();
+    URL.revokeObjectURL(url);
+    status.textContent = "Downloaded.";
+  })
+  .catch(e => { status.textContent = `Error: ${e.message}`; });
+}
+
+resetToLoaded();
+</script>
+
+</body>
+</html>

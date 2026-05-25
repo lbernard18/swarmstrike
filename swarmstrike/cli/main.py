@@ -174,7 +174,7 @@ def main(target, config_path, show_effective_config,
     if save_results:
         report.save(effective_config["output_dir"], target_path)
 
-    start_frontend(reports)
+    start_frontend(reports, config=effective_config, port = effective_config.get("webapp_port"))
     
 
 if __name__ == "__main__":
