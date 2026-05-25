@@ -110,10 +110,9 @@ def main(target, config_path, show_effective_config,
     # Run dynamic testing
     # Temp for now
     if dynamic:
-        # TODO: compose file config, port config.
-        start_engine(target_path)
-
-    print(report)
+        compose_file = effective_config.get("dynamic_testing", {}).get("compose_file")
+        port = effective_config.get("dynamic_testing", {}).get("port")
+        start_engine(target_path, compose_file=compose_file, port=port)
 
 
     # Save and return results
@@ -123,7 +122,7 @@ def main(target, config_path, show_effective_config,
     if save_results:
         report.save(effective_config["output_dir"], target_path)
 
-    start_frontend(reports)
+    start_frontend(reports, config=effective_config, port = effective_config.get("webapp_port"))
     
 
 if __name__ == "__main__":

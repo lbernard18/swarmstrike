@@ -1,6 +1,9 @@
-from flask import Flask, request, redirect, render_template
+from flask import Flask, request, redirect, render_template, jsonify, Response
 from datetime import datetime, timezone
 from pathlib import Path
+from swarmstrike.config.loader import save_config, DEFAULT_CONFIG
+from swarmstrike.models.ast_model import Severity
+import yaml
 
 def format_report(r: dict) -> str:
     cwd = str(Path.cwd())
@@ -11,6 +14,9 @@ def format_report(r: dict) -> str:
 
 app = Flask(__name__)
 reports = []
+
+effective_config = {}
+reports = {}
 
 @app.route("/")
 def index():
@@ -58,8 +64,63 @@ def index():
         findings=findings,
     )
 
-def start_frontend(report_list: list[dict], host: str = "127.0.0.1", port: int = 7777):
-    global reports
+@app.route("/config")
+def config_editor():
+    # Render config
+    return render_template("config.html", config=effective_config)
+
+@app.route("/config/save", methods=["POST"])
+def config_save():
+    # Saves config to current config path
+    data = request.get_json(force=True)
+    config_path = data.get("config_path") or effective_config.get("config_path")
+
+    if not config_path:
+        return jsonify({"ok": False, "error": "No config path specified. Pass 'config_path' in the request body."}), 400
+
+    try:
+        save_config(config_path, data["config"])
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+    return jsonify({"ok": True, "saved_to": config_path})
+
+from flask import Response
+
+@app.route("/config/download", methods=["POST"])
+def config_download():
+    # Download config
+    data = request.get_json(force=True)
+    try:
+        yaml_text = yaml.dump(
+            data["config"],
+            default_flow_style=False,
+            allow_unicode=True,
+        )
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+    return Response(
+        yaml_text,
+        mimetype="application/x-yaml",
+        headers={"Content-Disposition": 'attachment; filename="swarmstrike.yaml"'},
+    )
+
+def start_frontend(
+        report_list: list[dict], 
+        host: str = "127.0.0.1", 
+        port: int = 7777,
+        config: dict | None = None
+    ):
+    global reports, effective_config
     reports = report_list
+    effective_config = config or DEFAULT_CONFIG
+    for lang in ("python", "javascript"):
+        if lang in effective_config.get("sinks", {}):
+            effective_config["sinks"][lang] = {
+                name: [vuln_class, severity.name if isinstance(severity, Severity) else severity]
+                for name, (vuln_class, severity) in effective_config["sinks"][lang].items()
+            }
+    print()
     print(f"Starting frontend on http://{host}:{port}")
     app.run(host=host, port=port, debug=False)
