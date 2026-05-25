@@ -1,7 +1,7 @@
 from flask import Flask, request
 import cursor
 
-from utils import do_funny_stuff, sanitizer
+from tests.demo.utils import do_funny_stuff, sanitizer
 
 app = Flask(__name__)
 
