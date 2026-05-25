@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SwarmStrike{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="logo">SWARM<em>STRIKE</em></span>
+      <nav>
+        <a href="/">Reports</a>
+        <a href="/config">Config</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>SwarmStrike -- Static Analysis &amp; Taint Tracking</footer>
+
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
