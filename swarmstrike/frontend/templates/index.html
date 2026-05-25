@@ -1,30 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>SwarmStrike</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}SwarmStrike -- Reports{% endblock %}
 
-<h2>SwarmStrike Reports</h2>
+{% block content %}
+<h1>Reports</h1>
 
 {% if error %}
-  <p>{{ error }}</p>
+  <p class="muted">{{ error }}</p>
 
 {% else %}
 
-<form method="GET" action="/">
-  <select name="idx" onchange="this.form.submit()">
-    {% for i, (src, ts) in formatted %}
-    <option value="{{ i }}" {% if i == idx %}selected{% endif %}>{{ src }} | {{ ts }}</option>
-    {% endfor %}
-  </select>
-</form>
+<div class="row gap">
+  <form method="GET" action="/">
+    <select name="idx" onchange="this.form.submit()">
+      {% for i, (src, ts) in formatted %}
+      <option value="{{ i }}" {% if i == idx %}selected{% endif %}>{{ src }} | {{ ts }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
 
-<hr>
-<h3>{{ source_dir }} | {{ fmt_ts }} — {{ total }} finding{{ 's' if total != 1 else '' }}</h3>
+<p class="muted">
+  {{ source_dir }} | {{ fmt_ts }} |
+  <strong class="{% if total > 0 %}accent{% endif %}">{{ total }} finding{{ 's' if total != 1 else '' }}</strong>
+</p>
 
-<table border="1" cellpadding="4" cellspacing="0">
+<table>
   <thead>
     <tr>
       <th>Severity</th>
@@ -33,29 +33,31 @@
       <th>Sink</th>
       <th>Path</th>
       <th>Endpoint</th>
-      <th>Sanitized</th>
+      <th>Status</th>
     </tr>
   </thead>
   <tbody>
     {% if findings %}
       {% for f in findings %}
       <tr>
-        <td>{{ f.severity }}</td>
+        <td><span class="badge {{ f.severity | lower }}">{{ f.severity }}</span></td>
         <td>{{ f.vuln_class }}</td>
-        <td>{{ f.src }}</td>
-        <td>{{ f.sink }}</td>
-        <td>{{ f.path_nodes or '-' }}</td>
-        <td>{{ f.endpoint }}</td>
-        <td>{{ '(sanitized)' if f.sanitized else '' }}</td>
+        <td class="mono">{{ f.src }}</td>
+        <td class="mono">{{ f.sink }}</td>
+        <td class="mono">{{ f.path_nodes or '-' }}</td>
+        <td class="mono">{{ f.endpoint }}</td>
+        <td>
+          <span class="badge {% if f.sanitized %}sanitized{% else %}exposed{% endif %}">
+            {{ 'SANITIZED' if f.sanitized else 'EXPOSED' }}
+          </span>
+        </td>
       </tr>
       {% endfor %}
     {% else %}
-      <tr><td colspan="7">No findings.</td></tr>
+      <tr><td colspan="7" class="muted">No findings.</td></tr>
     {% endif %}
   </tbody>
 </table>
 
 {% endif %}
-
-</body>
-</html>
+{% endblock %}
