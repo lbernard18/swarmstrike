@@ -5,7 +5,7 @@ from pathlib import Path
 
 from swarmstrike.static.analyzer import Analyzer
 from swarmstrike.config.loader import build_effective_config, ConfigError, load_reports
-from swarmstrike.dynamic.docker_engine import start_engine
+from swarmstrike.dynamic.docker_engine import start_engine, stop_container
 from swarmstrike.frontend.frontend import start_frontend
 from swarmstrike.dynamic.dynamic_analyzer_py import PythonDynamicAnalyzer
 
