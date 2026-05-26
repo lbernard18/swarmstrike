@@ -96,9 +96,9 @@ def main(target, config_path, show_effective_config,
         print(json.dumps(effective_config, indent=2))
         return
 
-    # TODO: Make this path specified in the config.
-    if not verify_Signature(target_path):
-        raise click.ClickException("Signature verification failed.")
+    # # TODO: Make this path specified in the config.
+    # if not verify_Signature(target_path):
+    #     raise click.ClickException("Signature verification failed.")
 
     print("\n---------- Starting static analysis...  ----------")
 

@@ -131,7 +131,7 @@ class PythonVisitor(ast.NodeVisitor):
                         self.ctx.add_global(param_names[i], tainted_origin)
                         already_seen = self.ctx.add_global(param_names[i], tainted_origin)
                         if not already_seen and self.current_endpoint:
-                            self.ctx.param_endpoint.setdefault(param_names[i], []).append(self.current_endpoint)
+                            self.ctx.endpoint_params.setdefault(param_names[i], []).append(self.current_endpoint)
 
                 self.propagate_flow(tainted_origin, result_node)
 
@@ -234,7 +234,7 @@ class PythonVisitor(ast.NodeVisitor):
         # Check each parameter as well
         for param in param_names:
             if param in self.ctx.globals:
-                endpoints = self.ctx.param_endpoint.get(param, [])
+                endpoints = self.ctx.endpoint_params.get(param, [])
                 for j, tainted_origin in enumerate(self.ctx.globals[param]):
                     param_node = Source(
                         name=param,
