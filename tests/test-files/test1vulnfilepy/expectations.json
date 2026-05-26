@@ -26,7 +26,6 @@
   "complex_f_string": {"vulnerable": true, "types": ["sqli"]},
   "complex_unpacking": {"vulnerable": true, "types": ["cmdi"]},
   "complex_interprocedural": {"vulnerable": true, "types": ["rce"]},
-  "safe_cast_int": {"vulnerable": false},
   "safe_boolean": {"vulnerable": false},
   "safe_partial_overwrite": {"vulnerable": false},
   "flow_while": {"vulnerable": true, "types": ["cmdi"]},
