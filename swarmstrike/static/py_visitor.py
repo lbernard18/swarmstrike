@@ -356,6 +356,22 @@ class PythonVisitor(ast.NodeVisitor):
             if alias.asname:
                 canonical = f"{module}.{alias.name}" if module else alias.name
                 self.import_aliases[alias.asname] = canonical
+
+    def visit_If(self, node: ast.If):
+        if isinstance(node.test, ast.Constant):
+            if node.test.value is False:
+                # If false, only visit orelse
+                for child in node.orelse:
+                    self.visit(child)
+                return
+            elif node.test.value is True:
+                # If true, only visit the if and not the orelse
+                for child in node.body:
+                    self.visit(child)
+                return
+
+        # If value isn't constant, visit as usual
+        self.generic_visit(node)
        
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
