@@ -39,21 +39,21 @@ class Analyzer:
             visitor.visit(tree)
             self.report.add_flows(visitor.flows())
 
-        # Electric boogaloo
-        js_trees = JavaScriptParser().parse_code(path)
-        for file_path, tree in js_trees.items():
-            visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx, 
-                                        sources=self.config["sources"]["javascript"],
-                                        sinks=self.config["sinks"]["javascript"],
-                                        sanitizers=self.config["sanitizers"]["javascript"])
-            visitor.visit(tree)
+        # # Electric boogaloo
+        # js_trees = JavaScriptParser().parse_code(path)
+        # for file_path, tree in js_trees.items():
+        #     visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx, 
+        #                                 sources=self.config["sources"]["javascript"],
+        #                                 sinks=self.config["sinks"]["javascript"],
+        #                                 sanitizers=self.config["sanitizers"]["javascript"])
+        #     visitor.visit(tree)
 
-        for file_path, tree in js_trees.items():
-            visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx, 
-                                        sources=self.config["sources"]["javascript"],
-                                        sinks=self.config["sinks"]["javascript"],
-                                        sanitizers=self.config["sanitizers"]["javascript"])
-            visitor.visit(tree)
-            self.report.add_flows(visitor.flows())
+        # for file_path, tree in js_trees.items():
+        #     visitor = JavascriptVisitor(filename=file_path, ctx=self.jsctx, 
+        #                                 sources=self.config["sources"]["javascript"],
+        #                                 sinks=self.config["sinks"]["javascript"],
+        #                                 sanitizers=self.config["sanitizers"]["javascript"])
+        #     visitor.visit(tree)
+        #     self.report.add_flows(visitor.flows())
 
         return self.report

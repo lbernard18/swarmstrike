@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}SwarmStrike — Config{% endblock %}
+
+{% block content %}
+<h1>Config</h1>
+<p class="muted">Edit the effective configuration below.</p>
+
+<section>
+  <h2>Dynamic Testing</h2>
+  <div class="field-row">
+    <label><input type="checkbox" id="dynamic_enabled"> Enabled</label>
+  </div>
+  <div class="field-row">
+    <label for="compose_file">Compose file path</label>
+    <input type="text" id="compose_file" placeholder="./docker-compose.yml">
+  </div>
+  <div class="field-row">
+    <label for="dynamic_port">Target app port</label>
+    <input type="number" id="dynamic_port" placeholder="8080">
+  </div>
+</section>
+
+<section>
+  <h2>Frontend</h2>
+  <div class="field-row">
+    <label for="webapp_port">Web UI port</label>
+    <input type="number" id="webapp_port" placeholder="7777">
+    <span class="muted">Takes effect on next run.</span>
+  </div>
+</section>
+
+<section>
+  <h2>Paths</h2>
+  <div class="field-row">
+    <label for="output_dir">Output directory</label>
+    <input type="text" id="output_dir">
+    <span class="muted">Directory to save results to.</span>
+  </div>
+  <div class="field-row">
+    <label for="import_results">Import results directory</label>
+    <input type="text" id="import_results">
+    <span class="muted">Directory to load previous runs from.</span>
+  </div>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <p class="muted">Unsafe/user-controlled functions. One per line: <code>function_name: description</code></p>
+  <div class="two-col">
+    <div>
+      <label for="sources_python">Python</label>
+      <textarea id="sources_python" rows="6" placeholder="input: user-supplied form input"></textarea>
+    </div>
+    <div>
+      <label for="sources_js">JavaScript</label>
+      <textarea id="sources_js" rows="6" placeholder="req.body: express request body"></textarea>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Sinks</h2>
+  <p class="muted">Functions that execute or persist data. One per line: <code>function_name: vuln_class, SEVERITY</code><br>
+  Severity: <code>INFO</code> <code>LOW</code> <code>MEDIUM</code> <code>HIGH</code> <code>CRITICAL</code></p>
+  <div class="two-col">
+    <div>
+      <label for="sinks_python">Python</label>
+      <textarea id="sinks_python" rows="8" placeholder="exec: code_injection, CRITICAL"></textarea>
+    </div>
+    <div>
+      <label for="sinks_js">JavaScript</label>
+      <textarea id="sinks_js" rows="8" placeholder="eval: code_injection, CRITICAL"></textarea>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Sanitizers</h2>
+  <p class="muted">Functions that make data safe. One per line: <code>source_function: sanitizer1, sanitizer2</code></p>
+  <div class="two-col">
+    <div>
+      <label for="sanitizers_python">Python</label>
+      <textarea id="sanitizers_python" rows="5" placeholder="input: escape_html, strip_sql"></textarea>
+    </div>
+    <div>
+      <label for="sanitizers_js">JavaScript</label>
+      <textarea id="sanitizers_js" rows="5" placeholder="req.body: sanitize, validate"></textarea>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Flow Detection Rules</h2>
+  <p class="muted">Additional rules. One per line: <code>key: value</code></p>
+  <textarea id="flow_rules" rows="6" style="width:100%" placeholder="some_rule: some_value"></textarea>
+</section>
+
+<section>
+  <h2>Save Config</h2>
+  <div class="field-row">
+    <input type="text" id="config_path" placeholder="No config file loaded" style="flex:1">
+    <button onclick="saveToPath()">Save to path</button>
+    <button onclick="saveAsDownload()">Download YAML</button>
+  </div>
+  <p id="status" class="muted"></p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>const CONFIG = {{ config | tojson }};</script>
+{% endblock %}

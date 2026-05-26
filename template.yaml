@@ -26,8 +26,12 @@ flow_detection_rules: # Additional rules (should report, something else? idk)
   config1: value1
   config2: value2
 
-dynamic_testing: # Enabled by default
-  enabled: True
+dynamic_testing: # Dynamic analysis via Docker
+  enabled: True   # Set to false to skip dynamic testing entirely
+  compose_file: ./docker-compose.yml  # Path to your app's docker-compose file
+  port: 8080                # Port your app listens on inside the container
+
+webapp_port: 7777           # Port the SwarmStrike web UI runs on (takes effect on next run)
 
 output_dir: ./output # Directory to save results to (default to ./output)
 

@@ -58,6 +58,10 @@ class ASTNode:
 @dataclass(kw_only=True)
 class Source(ASTNode):   
     nodeType: NodeType = field(default=NodeType.SOURCE, init=False)
+    param_name: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        return {**super().to_dict(), "param_name": self.param_name}
 
 @dataclass(kw_only=True)
 class Sink(ASTNode):
@@ -84,7 +88,9 @@ class TaintFlow:
     sink: Sink
     path: list[ASTNode] = field(default_factory=list)
     sanitized: bool = False
-    endpoint: str | None = None # the endpoint that this points to
+    severity: Severity = Severity.INFO
+    endpoint: str = "/" # the endpoint that this points to
+    http_methods: list[str] = field(default_factory=list)
 
     # haha funny if statement move to __eq__ method
     def __eq__(self, other):
@@ -135,6 +141,7 @@ class TaintFlow:
             "severity":  self.sink.severity.name,
             "sanitized": self.sanitized,
             "endpoint":  self.endpoint,
+            "http_methods": self.http_methods,
             "source":    {**self.source.to_dict(), "file": rel(self.source.file)},
             "sink":      {**self.sink.to_dict(),   "file": rel(self.sink.file)},
             "path":      [{**n.to_dict(), "file": rel(n.file)} for n in self.path],
