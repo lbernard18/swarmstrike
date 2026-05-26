@@ -144,3 +144,19 @@ def unreachable_vuln():
     user_input = request.args   
     if False:
         eval(user_input)
+
+@app.route("/unreachable/else")
+def unreachable_else():
+    user_input = request.args   
+    if True:
+        print("A")
+    else:
+        eval(user_input)
+
+@app.route("/reachable/else")
+def reachable_else():
+    user_input = request.args   
+    if False:
+        print("A")
+    else:
+        eval(user_input)

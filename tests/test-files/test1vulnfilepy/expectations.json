@@ -18,5 +18,7 @@
   "safe_literal": {"vulnerable": false},
   "safe_overwrite": {"vulnerable": false},
   "safe_unrelated": {"vulnerable": false},
-  "unreachable_vuln": {"vulnerable": false}
+  "unreachable_vuln": {"vulnerable": false},
+  "unreachable_else": {"vulnerable": false},
+  "reachable_else": {"vulnerable": true, "types": ["rce"]}
 }
