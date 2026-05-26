@@ -60,7 +60,7 @@ COMPANY_ID = "{args.company}"
     pyarmor_cmd = [
         "pyarmor", "gen",
         "--pack", "onefile",
-        "-r",
+        "--recursive",
         "--exclude", "swarmstrike/dynamic/.venv",
         "--exclude", ".venv",
         entrypoint

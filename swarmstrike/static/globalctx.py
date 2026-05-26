@@ -37,3 +37,6 @@ class GlobalTaintContext:
     def get_global(self, name: str) -> ASTNode | None:
         nodes = self.globals.get(name)
         return nodes[-1] if nodes else None
+    
+    def register_flow(self, tf: TaintFlow):
+        self.flows.append(tf)
