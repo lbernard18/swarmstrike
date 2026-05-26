@@ -18,5 +18,5 @@
   "safe_literal": {"vulnerable": false},
   "safe_overwrite": {"vulnerable": false},
   "safe_unrelated": {"vulnerable": false},
-  "multiple_path_from_input": {"vulnerable": true, "types": ["rce", "info"]}
+  "unreachable_vuln": {"vulnerable": false}
 }

@@ -138,3 +138,9 @@ def safe_unrelated():
     tainted = request.args      # source - tainted, never reaches a sink
     tainted = "SELECT 1"          # not tainted
     cursor.execute(tainted)       # should NOT be flagged
+
+@app.route("/unreachable/vuln")
+def unreachable_vuln():
+    user_input = request.args   
+    if False:
+        eval(user_input)
