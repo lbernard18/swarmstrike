@@ -20,5 +20,15 @@
   "safe_unrelated": {"vulnerable": false},
   "unreachable_vuln": {"vulnerable": false},
   "unreachable_else": {"vulnerable": false},
-  "reachable_else": {"vulnerable": true, "types": ["rce"]}
+  "reachable_else": {"vulnerable": true, "types": ["rce"]},
+  "complex_list_comp": {"vulnerable": true, "types": ["cmdi"]},
+  "complex_dict": {"vulnerable": true, "types": ["cmdi"]},
+  "complex_f_string": {"vulnerable": true, "types": ["sqli"]},
+  "complex_unpacking": {"vulnerable": true, "types": ["cmdi"]},
+  "complex_interprocedural": {"vulnerable": true, "types": ["rce"]},
+  "safe_cast_int": {"vulnerable": false},
+  "safe_boolean": {"vulnerable": false},
+  "safe_partial_overwrite": {"vulnerable": false},
+  "flow_while": {"vulnerable": true, "types": ["cmdi"]},
+  "flow_try_except": {"vulnerable": true, "types": ["rce"]}
 }

@@ -5,8 +5,10 @@ import subprocess
 import pickle
 import yaml
 import cursor
+import sqlite3
 
 app = Flask(__name__)
+db_conn = sqlite3.connect(":memory:")
 
 @app.route("/cmdi/direct")
 def cmdi_direct():
@@ -160,3 +162,71 @@ def reachable_else():
         print("A")
     else:
         eval(user_input)
+
+@app.route("/complex/list_comprehension")
+def complex_list_comp():
+    tainted_list = [request.args.get("cmd")]
+    processed = [item for item in tainted_list]
+    os.system(processed[0])
+
+@app.route("/complex/dict_propagation")
+def complex_dict():
+    data = {"key": request.headers.get("User-Agent")}
+    payload = data["key"]
+    os.system(payload)
+
+@app.route("/complex/f_string")
+def complex_f_string():
+    user_input = request.args.get("name")
+    query = f"SELECT * FROM users WHERE name = '{user_input}'"
+    db_conn.execute(query)
+
+@app.route("/complex/tuple_unpacking")
+def complex_unpacking():
+    tainted, safe = request.args.get("x"), "safe"
+    os.system(tainted)
+
+def helper_function(param):
+    return param
+
+@app.route("/complex/interprocedural")
+def complex_interprocedural():
+    user_data = request.form.get("data")
+    result = helper_function(user_data)
+    eval(result)
+
+
+@app.route("/safe/cast_int")
+def safe_cast_int():
+    user_id = request.args.get("id")
+    clean_id = int(user_id)
+    db_conn.execute(f"SELECT * FROM products WHERE id = {clean_id}")
+
+@app.route("/safe/boolean_check")
+def safe_boolean():
+    user_input = request.args.get("choice")
+    if user_input == "delete":
+        os.system("echo 'Deleting...'")
+
+@app.route("/safe/partial_overwrite")
+def safe_partial_overwrite():
+    tainted = request.args.get("x")
+    a, tainted = tainted, "fixed_string"
+    os.system(tainted)
+
+
+@app.route("/flow/while_loop")
+def flow_while():
+    user_input = request.args.get("data")
+    x = 0
+    while x < 1:
+        os.system(user_input)
+        x += 1
+
+@app.route("/flow/try_except")
+def flow_try_except():
+    user_input = request.form.get("code")
+    try:
+        raise ValueError
+    except ValueError:
+        exec(user_input)
