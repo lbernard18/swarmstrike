@@ -195,13 +195,6 @@ def complex_interprocedural():
     result = helper_function(user_data)
     eval(result)
 
-
-@app.route("/safe/cast_int")
-def safe_cast_int():
-    user_id = request.args.get("id")
-    clean_id = int(user_id)
-    db_conn.execute(f"SELECT * FROM products WHERE id = {clean_id}")
-
 @app.route("/safe/boolean_check")
 def safe_boolean():
     user_input = request.args.get("choice")

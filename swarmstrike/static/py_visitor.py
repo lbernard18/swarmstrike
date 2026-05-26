@@ -25,21 +25,29 @@ class PythonVisitor(ast.NodeVisitor):
 
     def visit_Name(self, node: ast.Name):
         return self.tainted.get(node.id) or self.ctx.globals.get(node.id)
+    
+    def visit_Tuple(self, node: ast.Tuple):
+        # Return a list of the evaluated elements inside the tuple
+        return [self.visit(elt) for elt in node.elts]
 
     def visit_Assign(self, node: ast.Assign):
-        tainted_node = self.visit(node.value)
+        if isinstance(node.value, ast.Tuple):
+            values = self.visit(node.value)
+        else:
+            values = [self.visit(node.value)]
 
         # Flatten targets if we have multiple assignments
         flat_targets = []
         for target in node.targets:
             flat_targets.extend(self.extract_target_names(target))
 
-        if tainted_node:
-            # If we have multiple targets
-            for target in flat_targets:
-                target_name = self.resolve_name(target)
-                if not target_name: continue
+        for i, target in enumerate(flat_targets):
+            target_name = self.resolve_name(target)
+            if not target_name: continue
 
+            tainted_node = values[i] if i < len(values) else None
+
+            if tainted_node:
                 target_node = Generic(
                     name=target_name, 
                     file=self.filename, 
@@ -50,12 +58,7 @@ class PythonVisitor(ast.NodeVisitor):
                 self.tainted[target_name] = target_node
                 self.ctx.add_global(target_name, target_node) # Add node to global context
                 self.propagate_flow(tainted_node, target_node)
-        else:
-            # If we have multiple targets
-            for target in flat_targets:
-                target_name = self.resolve_name(target)
-                if not target_name: continue
-
+            else:
                 self.tainted.pop(target_name, None)
         
         # Visit children as well
@@ -372,6 +375,79 @@ class PythonVisitor(ast.NodeVisitor):
 
         # If value isn't constant, visit as usual
         self.generic_visit(node)
+
+
+    def visit_List(self, node):
+        elements_tainted = []
+        for e in node.elts:
+            taint_meta = self.visit(e)
+            if taint_meta:
+                elements_tainted.append(taint_meta)
+    
+        if not elements_tainted:
+            return None
+        
+        list_node = Generic(
+            name="List",
+            file=self.filename,
+            lineNum=node.lineno,
+            language="python",
+            raw=node
+        )
+
+        for t in elements_tainted:
+            self.propagate_flow(t, list_node)
+        
+        return list_node
+
+
+    def visit_ListComp(self, node: ast.ListComp):
+        generator_tainted = None
+
+        for gen in node.generators:
+            tainted_iter = self.visit(gen.iter)
+            if tainted_iter:
+                generator_tainted = tainted_iter
+                break
+
+        if not generator_tainted:
+            return None
+
+        comp_node = Generic(
+            name="ListComp",
+            file=self.filename,
+            lineNum=node.lineno,
+            language="python",
+            raw=node
+        )
+        
+        self.propagate_flow(generator_tainted, comp_node)
+        return comp_node
+    
+
+    def visit_Dict(self, node: ast.Dict):
+        tainted_values = []
+
+        for v in node.values:
+            tainted_node = self.visit(v)
+            if tainted_node:
+                tainted_values.append(tainted_node)
+
+        if not tainted_values: return None
+
+        dict_node = Generic(
+            name="Dict",
+            file=self.filename,
+            lineNum=node.lineno,
+            language="python",
+            raw=node
+        )
+
+        for t in tainted_values:
+            self.propagate_flow(t, dict_node)
+
+        return dict_node
+
        
     def propagate_flow(self, from_tainted: ASTNode, to: ASTNode):
         new_flows = []
@@ -402,14 +478,17 @@ class PythonVisitor(ast.NodeVisitor):
             return self.import_aliases.get(node.id, node.id)
         
         if isinstance(node, ast.Attribute):
-            # Attributes
             prefix = self.resolve_name(node.value)
             if prefix:
+                if node.attr == "execute":
+                    return "cursor.execute"
                 return f"{prefix}.{node.attr}"
 
         # Subscripts
         if isinstance(node, ast.Subscript):
             return self.resolve_name(node.value)
+        
+        return None
     
     # Extract all target names from an assignment
     def extract_target_names(self, target) -> list[ast.AST]:
