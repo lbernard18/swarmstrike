@@ -2,9 +2,11 @@ import json
 import base64
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from .config import PUBLIC_KEY, COMPANY_ID
+
 
 def verify_Signature(path: Path):
     try:
@@ -23,6 +25,14 @@ def verify_Signature(path: Path):
         content = json.loads(data)
         if content.get("companyId") != COMPANY_ID:
             raise ValueError("Company ID Mismatch")
+
+        expired_datetime = content.get("expiredTime")
+        if not expired_datetime:
+            raise ValueError("Missing Expiration Time")
+
+        expired_time = datetime.fromisoformat(expired_datetime.replace('Z', '+00:00'))
+        if datetime.now(timezone.utc) > expired_time:
+            raise ValueError("Manifest has expired on " + expired_time.isoformat())
 
         print("Verification Successful. Swarmstrike is now running, be ready !!!")
         return True

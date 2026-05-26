@@ -9,6 +9,8 @@
 - Generate key pair: `python key_gen.py` (creates `private_key.pem` in your current directory)
 <!-- - Build the binary: `python build.py -k private_key.pem -c yourCompanyId` (creates a `dist/` folder with the binary) -->
 - build swarmstrike: `pip install -e .`
+- build the binary: `python build.py -k private_key.pem -c yourCompanyId` (creates a `dist/` folder with the binary)
+
 
 **Run:**
 - Generate manifest: `clear && dist/swarmstrike_yourCompanyId -m path/to/private_key.pem yourCompanyId` (creates `.manifest.json`)
