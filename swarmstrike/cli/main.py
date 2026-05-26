@@ -137,10 +137,14 @@ def main(target, config_path, show_effective_config,
                 rel_file_path = file_path.relative_to(target_path.resolve())
                 print(f"\n--- Testing File: {file_path.name} ---")
                 
+                compose_file = effective_config.get("dynamic_testing", {}).get("compose_file")
+                port = effective_config.get("dynamic_testing", {}).get("port", 5000)
+
                 container_id = start_engine(
                     filepath=str(target_path), 
-                    port=5000, 
-                    target_file=str(rel_file_path)
+                    port=port, 
+                    target_file=str(rel_file_path),
+                    compose_file=compose_file,
                 )
 
                 if not container_id:
@@ -150,7 +154,7 @@ def main(target, config_path, show_effective_config,
                 relevant_flows = [f.flow for f in report.findings if f.flow.source.file == file_path]
                 
                 dynamic_analyzer = PythonDynamicAnalyzer(
-                    port=5000, 
+                    port=port, 
                     ctx=analyzer.pyctx, 
                     default_values=default_values
                 )
