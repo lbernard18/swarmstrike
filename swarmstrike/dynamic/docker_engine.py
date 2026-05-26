@@ -61,10 +61,19 @@ def start_container(directory, port, compose_file=None, target_file=None):
     if target_file:
         try:
             #module_name = Path(target_file).stem
+            setup_cmd = "pip install flask flask-cors"
+
+            # If target directory has requirements, install them
+            if (resolved / "requirements.txt").exists():
+                setup_cmd += " && pip install -r /app/requirements.txt"
+            elif (resolved / "setup.py").exists():
+                setup_cmd += " && pip install -e /app"
+            
+            full_command = f"sh -c '{setup_cmd} && python -m flask --app \"{target_file}\" run --host=0.0.0.0 --port=5000'"
             
             container = DOCKER_CLIENT.containers.run(
                 "python:3.11-slim",
-                command=f"sh -c 'pip install flask flask-cors && python -m flask --app {target_file} run --host=0.0.0.0 --port=5000'",
+                command=full_command,
                 detach=True,
                 name=project_name,
                 ports={f"5000/tcp": ("127.0.0.1", port)},
@@ -178,7 +187,7 @@ def stop_container(container_id):
         result = subprocess.run(
             [
                 "docker", "compose",
-                "-f", Path(compose_file).name,
+                "-f", str(Path(compose_file).resolve()),
                 "--project-name", container_id,
                 "down", "--volumes", "--remove-orphans",
             ],
