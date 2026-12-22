@@ -257,7 +257,7 @@ def start_engine(filepath, port=5000, target_file=None):
         return
 
     print("Giving Flask a second to boot...")
-    time.sleep(3)
+    time.sleep(10)
     print(f"Port {port} is up, running")
     # try:
     #     import urllib.request
